@@ -75,7 +75,8 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          # One source of truth with local dev; `engines` requires >=24.
+          # The calling repository's own file, read at the tested sha: one source
+          # of truth with local dev, and with the floor its `engines` names.
           node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org
 

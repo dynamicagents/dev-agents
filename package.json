@@ -5,7 +5,7 @@
   "description": "The workspace that holds the Dynamic Agents repos and the skills they share.",
   "license": "Apache-2.0",
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "scripts": {
     "skills": "node .agents/skills/superproject/scripts/skills.mjs",
