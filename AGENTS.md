@@ -52,6 +52,33 @@ thing that needs it is configured, and this rule neither replaces nor relaxes an
 
 ---
 
+## The Node the train runs on
+
+**Node 26 is what every repository here develops, tests and runs on**, and it is declared
+in four places: `.nvmrc`, which is the only thing CI reads (every workflow sets
+`node-version-file` and none names a version); `engines.node` in each `package.json`;
+starter's container image, whose tag and in-build guard its `npm run check` holds to that
+`.nvmrc`; and `create-dynamicagents`' `src/train.ts`, for the project it scaffolds.
+
+**`@types/node` names that same major and never a newer one.** The declarations are what
+tell a developer that an API exists, so types ahead of the runtime are a `tsc` that passes
+and a call that throws at run time. The two move in one commit, or neither moves.
+`create-dynamicagents` asserts it for a generated project in `src/train.spec.ts`; nothing
+asserts it for the repositories themselves, which would be a devkit checker and the round
+under "The devkit".
+
+Raising it is a **support drop** for a package that publishes, so it is a breaking change
+and takes a version bump like any other, which on these `0.x` packages is a minor. It
+reaches a consumer only when that package next publishes, and a consumer on an older Node
+sees an npm warning rather than a refusal, since no repository here sets `engine-strict`.
+
+This is the train-wide home for the version, and a repo points here rather than restating
+it. What it does not cover is what a **Worker** gets of `node:`, which is workerd's
+`nodejs_compat` and the compatibility date that governs it, set where each
+`wrangler.jsonc` is.
+
+---
+
 ## Where a change goes
 
 | You are changing… | It goes in |
@@ -69,6 +96,7 @@ thing that needs it is configured, and this rule neither replaces nor relaxes an
 | model ids, budgets, limits | `starter/src/config.ts` |
 | what `npm create dynamicagents` asks, or writes into a new project | `create-dynamicagents` |
 | how a published package releases: its guards, the publish, the tag | here (`.github/workflows/npm-release.yml`), which each package's `release.yml` calls |
+| the Node the train develops, tests and runs on | here (the section above), then `.nvmrc`, `engines.node` and `@types/node` in every repository of the train |
 | a repo-level checker more than one repository runs | [`devkit`](https://github.com/dynamicagents/devkit), then a bump in each repository that runs it. The route is under "The devkit" |
 | what one repository scans, exempts or allows for such a checker | that repository's own `devkit.config.mjs` |
 | a developer skill, or a script both workspaces run | [`dev-skills`](https://github.com/dynamicagents/dev-skills), then a skills update here |
