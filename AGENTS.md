@@ -8,28 +8,30 @@ authoritative for it.
 | repo | what it is |
 | ---- | ---------- |
 | [`g2a-protocol`](g2a-protocol/AGENTS.md) | the gatekeeper↔agent wire contract: constants and pure functions, no dependencies |
-| [`core`](core/AGENTS.md) | the mandatory foundation — zero-trust A2A, the durable task lifecycle, the delegating loop |
-| [`plugins`](plugins/AGENTS.md) | optional composable capabilities, one subpath export each |
-| [`starter`](starter/AGENTS.md) | the train's reference deployment — prompt copy, config, and which plugins each agent installs |
+| [`agents-core`](agents-core/AGENTS.md) | the mandatory foundation — zero-trust A2A, the durable task lifecycle, the delegating loop |
+| [`agents-plugins`](agents-plugins/AGENTS.md) | optional composable capabilities, one subpath export each |
 | [`create-dynamicagents`](create-dynamicagents/AGENTS.md) | the CLI behind `npm create dynamicagents`, which scaffolds gates, leaders and agents on the framework |
 
-Dependencies run `g2a-protocol` → `core` → `plugins` → `starter`, and never back.
-`slack-gatekeeper` is g2a-protocol's other consumer, and a consumer of `core` too,
-from outside the chain. Its built-in agents — admin and onboarding — are core
-tenants: agents mounted with `defineAgent` and served by `createA2AWorker`, the
-way starter's are, but inside the gatekeeper's own Worker. It still calls them
-with the same token and push callback `g2a-protocol` defines for a remote agent.
-So core's `agents` and `@cloudflare/think` peer ranges bound the gatekeeper's, and
-a core change it needs reaches it only once core is on npm — step 1 of "A release,
-end to end" under "Working across the repos". It is not checked out here.
+Dependencies run `g2a-protocol` → `agents-core` → `agents-plugins`, and never back.
+A gatekeeper is g2a-protocol's other consumer, on the other side of the wire; the
+gates side of the system is the `dev-gates` workspace.
+
+The deployments built on the train live outside it, and none is checked out here.
+Looping AI's own are
+[`Looping-AI/coding-agents`](https://github.com/Looping-AI/coding-agents), several
+agents mounted in one Worker, and
+[`Looping-AI/slack-gate`](https://github.com/Looping-AI/slack-gate), a gatekeeper
+whose built-in agents are agents-core tenants. Each takes the train from npm, so a
+change one of them needs reaches it only once it is published — "A release, end to
+end" under "Working across the repos".
 
 `create-dynamicagents` stands outside that chain. It runs on a user's machine
 before anything of theirs is installed, so it scaffolds onto the train without
 importing any of it.
 
 `@dynamicagents/devkit` stands outside it in the other direction: it is the repo-level
-checkers g2a-protocol, core, plugins and starter share, a devDependency of each and an
-importer of none of them. It is authored in
+checkers g2a-protocol, agents-core and agents-plugins share, a devDependency of each and
+an importer of none of them. It is authored in
 [`dynamicagents/devkit`](https://github.com/dynamicagents/devkit), reached from npm
 rather than from a checkout, and so not checked out here. What a fix to one of those
 checkers costs is "The devkit" under "Working across the repos".
@@ -54,11 +56,10 @@ thing that needs it is configured, and this rule neither replaces nor relaxes an
 
 ## The Node the train runs on
 
-**Node 26 is what every repository here develops, tests and runs on**, and it is declared
-in four places: `.nvmrc`, which is the only thing CI reads (every workflow sets
-`node-version-file` and none names a version); `engines.node` in each `package.json`;
-starter's container image, whose tag and in-build guard its `npm run check` holds to that
-`.nvmrc`; and `create-dynamicagents`' `src/train.ts`, for the project it scaffolds.
+**Node 26 is what every repository here develops, tests and runs on.** It is declared in
+`.nvmrc`, which is the only thing CI reads (every workflow sets `node-version-file` and
+none names a version); in `engines.node` in each `package.json`; and in
+`create-dynamicagents`' `src/train.ts`, for the project it scaffolds.
 
 **`@types/node` names that same major and never a newer one.** The declarations are what
 tell a developer that an API exists, so types ahead of the runtime are a `tsc` that passes
@@ -84,16 +85,13 @@ it. What it does not cover is what a **Worker** gets of `node:`, which is worker
 | You are changing… | It goes in |
 | ----------------- | ---------- |
 | a value two repos must spell identically | `g2a-protocol` |
-| cancellation, retries, idempotency, durable execution | `core` |
-| a Durable Object mechanism any object may use, such as many deadlines over its one alarm | `core` (`/alarm`) |
-| a capability an agent may or may not have | `plugins` |
-| the Durable Object a capability lives in | `plugins` (a container whose disk is the checkout: `/sandbox`) |
+| cancellation, retries, idempotency, durable execution | `agents-core` |
+| a Durable Object mechanism any object may use, such as many deadlines over its one alarm | `agents-core` (`/alarm`) |
+| a capability an agent may or may not have | `agents-plugins` |
+| the Durable Object a capability lives in | `agents-plugins` (a container whose disk is the checkout: `/sandbox`) |
 | what the model is told about a domain | the plugin that owns that domain |
-| how a task's steps run — the task host, the task workflow, a step job | `core` (`/task`, `/workflow`, `/agent`) |
-| which steps a tenant's task runs — its pipeline | `starter` |
-| what an agent *is*, or how a round ends | `starter` |
-| an agent's name, or its classes' | `starter` (its `AGENTS.md`, "Adding and removing agents") |
-| model ids, budgets, limits | `starter/src/config.ts` |
+| how a task's steps run — the task host, the task workflow, a step job | `agents-core` (`/task`, `/workflow`, `/agent`) |
+| which steps a tenant's task runs, what an agent *is*, its name, model ids, budgets and limits | the deployment that mounts it, outside this workspace |
 | what `npm create dynamicagents` asks, or writes into a new project | `create-dynamicagents` |
 | how a published package releases: its guards, the publish, the tag | here (`.github/workflows/npm-release.yml`), which each package's `release.yml` calls |
 | the Node the train develops, tests and runs on | here (the section above), then `.nvmrc`, `engines.node` and `@types/node` in every repository of the train |
@@ -105,16 +103,18 @@ The test for core is not "does an agent vary here" but "**could an agent vary he
 and still be correct**". A cancellation ordering cannot. A sentence the model reads
 always can.
 
-If you are writing durable-execution logic in `starter`, it belongs in `core`, and
-so does any mechanism a Durable Object could use — an alarm shared by many
-deadlines, a job driven through it. If you are writing the Durable Object a
-capability lives in — a container, its git, its install — it belongs in `plugins`,
-which ships the object as a base class the way `core` ships `StepAgent`. A consumer subclasses it and answers a
-config; what stays in `starter` is the config.
+If you are writing durable-execution logic in a deployment, it belongs in
+`agents-core`, and so does any mechanism a Durable Object could use — an alarm shared
+by many deadlines, a job driven through it. If you are writing the Durable Object a
+capability lives in — a container, its git, its install — it belongs in
+`agents-plugins`, which ships the object as a base class the way `agents-core` ships
+`StepAgent`. A deployment subclasses it and answers a config, and the config is all
+that stays there.
 
 **An agent is named for what it does** — `coding`, `claude-coordinator` — and one with no
 specialty for its purpose, `generic`. Its classes share one shape, `<Tenant>Host`,
-`<Tenant>Workflow`, `<Tenant>Agent` and so on; the whole pattern is starter's.
+`<Tenant>Workflow`, `<Tenant>Agent` and so on, which is what `create-dynamicagents`
+scaffolds.
 
 ---
 
@@ -135,10 +135,6 @@ detached HEAD; every submodule url is HTTPS, and SSH is a global `insteadOf` of 
 submodule pointer is a known-good combination, and a PR whose only change is a gitlink is
 never opened unprompted. The skill has the why of each.
 
-The `git+ssh://` lines in plugins' and starter's `package-lock.json` are the lockfile case
-the skill's section on HTTPS remotes describes: both `package.json` files already ask for
-`git+https://`, and changing the lockfiles makes things worse.
-
 **Verify with `npm run check` in the repo you touched, not `npm test`.** Vitest
 transpiles specs without typechecking them, so a type error passes a green suite
 anywhere in the train. Where wrangler moved, `npm run types` first and commit the
@@ -152,7 +148,8 @@ peer, and two copies of `agents` in one Worker bundle break the `Session` and
 level.
 
 **The published packages develop on `main`, and npm is their released line.** In
-g2a-protocol, core, plugins, create-dynamicagents and devkit a PR squash-merges into
+g2a-protocol, agents-core, agents-plugins, create-dynamicagents and devkit a PR
+squash-merges into
 `main`, and a merge without a version bump ships nothing, so changes batch on `main`
 until a PR that bumps the version releases them. That keeps a bump a deliberate act
 rather than something that rides every merge.
@@ -172,38 +169,41 @@ once, and a merge with no bump does nothing.
 
 **A release, end to end.** Each step waits for the one before it to be on npm.
 
-1. **core:** a PR into `main` that bumps the version.
-2. **plugins:** a PR into `main` with the bump, the core devDependency and peer range
-   moved to the new core, and any git ref removed.
-3. **starter:** a PR into `main` pinning the new core and plugins.
+1. **agents-core:** a PR into `main` that bumps the version.
+2. **agents-plugins:** a PR into `main` with the bump, the agents-core devDependency and
+   peer range moved to the new version, and any git ref removed.
+3. **create-dynamicagents:** a PR into `main` moving `TRAIN` in `src/train.ts` to the new
+   ranges, with a bump, so a project scaffolded from then on starts on the new train.
+
+A deployment then moves on its own schedule, and each of Looping AI's says how in its
+own `AGENTS.md`.
 
 **A git ref onto an unpublished `main` is allowed, and what ends it differs by repo.**
-While a change needs upstream work that is not yet published, plugins may point its core
-devDependency at core's `main` by git ref; its Release refuses to publish while one is
-left, so the release PR removes it. starter publishes nothing and nothing checks it, so a
-ref may sit on its `main`, and the deployment then runs those library mains in
-production — exercising them there is the point.
+While a change needs upstream work that is not yet published, agents-plugins may point
+its agents-core devDependency at agents-core's `main` by git ref; its Release refuses to
+publish while one is left, so the release PR removes it.
 
 Two things make a git ref installable, and both are easy to undo by accident.
-`prepare` runs `build` in core and plugins, because `dist/` is not committed and npm
+`prepare` runs `build` in agents-core and agents-plugins, because `dist/` is not committed and npm
 runs `prepare` when installing a git dependency. And a consumer lists them in
 `allowScripts`, or npm declines to run that `prepare` for them.
 
 ### Claude Code's version
 
-**A dependency round includes the Claude Code CLI** that starter's `claude-coordinator`
-image installs. Its version is pinned, because plugins' egress gateway and stream
-parser are written against one version's traffic, and it moves only once plugins has
+**A dependency round includes the Claude Code CLI** that agents-plugins' `/claude-code`
+drives. Its version is pinned, because agents-plugins' egress gateway and stream parser
+are written against one version's traffic, and it moves only once agents-plugins has
 verified a newer one:
 
-1. **plugins:** `npm run probe:claude-code`. If it passes, `-- --record` and commit
-   what it writes in the round's plugins PR. The report lists what changed since the
-   verified version — say it in the PR.
-2. **starter:** once plugins' `main` has it, move the pin in `wrangler.jsonc`.
+1. **agents-plugins:** `npm run probe:claude-code`. If it passes, `-- --record` and
+   commit what it writes in the round's agents-plugins PR. The report lists what changed
+   since the verified version — say it in the PR.
+2. **a deployment that installs it:** once a release of agents-plugins carries it, the
+   deployment moves the pin its image installs. Looping-AI/coding-agents'
    `npm run check` fails until the two agree.
 
 If the probe fails, the pin stays where it is and the round says which check failed.
-plugins' AGENTS.md ("Updating Claude Code") has the rest.
+agents-plugins' AGENTS.md ("Updating Claude Code") has the rest.
 
 ### The devkit
 
@@ -227,7 +227,7 @@ So a fix to a checker is not a change to the repository that noticed it:
    older answer.
 
 **A widened check is verified against each consumer before its bump moves there**, the
-way plugins probes a Claude Code version before starter pins it. A checker that reports
+way agents-plugins probes a Claude Code version before a deployment pins it. A checker that reports
 something new reports it in whichever repository is next to install it, and finding that
 out from a red `main` is how a round turns into four.
 
@@ -339,7 +339,7 @@ changes a decision. Not what changed, not when, not what a previous version said
 - **Cross-file references name a real path**, and a path in a comment is checkable,
   so one checker checks it: `devkit-verify-references`, a bin of
   [`@dynamicagents/devkit`](https://github.com/dynamicagents/devkit), run as
-  `npm run verify:references` in core, plugins and starter. It reads comments and
+  `npm run verify:references` in agents-core and agents-plugins. It reads comments and
   not strings, and covers both classes: a relative reference and one from the
   repository root. The devkit's own `references` module is the home of what it
   matches and why; each repository's `devkit.config.mjs` says, under `references`,
@@ -367,7 +367,7 @@ each installed skill came from:
 - **The platform skills**, `agents-sdk`, `ai-sdk`, `cloudflare`, `durable-objects`,
   `sandbox-next`, `workers-best-practices` and `wrangler`, come from Cloudflare's and
   Vercel's own repositories. `sandbox-next` describes the `@cloudflare/sandbox` 1.x API
-  plugins and starter run, but its routing table still calls that line a preview and sends
+  agents-plugins runs, but its routing table still calls that line a preview and sends
   an agent to `sandbox-stable` whenever the dependency is not spelled `@next`. Ignore that
   redirect until upstream catches up.
 
@@ -410,8 +410,8 @@ A discovery run happens because the prompt that starts the session names the ski
 its first line, as `/<skill-name>`. Claude Code reads that line as an invocation and
 loads the skill before the rest of the prompt. Whoever asked for the run writes that
 line: a person, or the Coordinator delegating for one. That is the whole mechanism:
-nothing in the train carries the choice as a structured input, and neither `starter` nor
-`plugins` knows a discovery skill exists. A prompt without such a line is an ordinary
+nothing in the train carries the choice as a structured input, and neither
+`agents-plugins` nor a deployment knows a discovery skill exists. A prompt without such a line is an ordinary
 session.
 
 Prompt-only means nothing in the train validates the name. Claude Code does: a first
@@ -633,7 +633,7 @@ table above.
 
 **Which credential a session holds depends on where it runs.** On a laptop, `gh` acts
 as whoever signed it in. In the deployment's container it acts as the deployment, with
-`GITHUB_TOKEN` from `starter/wrangler.jsonc` swapped in at egress for a placeholder the
+`GITHUB_TOKEN` from the deployment's `wrangler.jsonc` swapped in at egress for a placeholder the
 container holds, so the container never sees the token. A scope granted to one of those
 does not reach the other. So a run names the login `gh` answers as, probes its own
 capability against each destination before looking for anything (by response code, with
@@ -673,5 +673,5 @@ against the API.
 
 Launch from this directory. Skill discovery walks parent directories only as far as
 the repository root, and each submodule is its own repository root — so a session
-started inside `core/` may not see the workspace skills, while one started here sees
+started inside `agents-core/` may not see the workspace skills, while one started here sees
 both these and, on demand, each repo's own `AGENTS.md` as you work in it.
