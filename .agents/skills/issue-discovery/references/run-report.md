@@ -34,14 +34,14 @@ Done so far: <n> findings from earlier runs are closed COMPLETED and changed <wh
 Angles: <angle> <attempts>/<confirmed>, … for this run; not used this run: <angles>.
 Clock: the search closed at <time>; depth closed at <time>; <what, if anything, the clock stopped>.
 Stopped at: third confirmation, then deepened (or: clock, with <n> confirmed and <what was in flight>; or: angles exhausted, then deepened, with <n> confirmed).
-Read at: core <sha>, plugins <sha>, starter <sha>, g2a-protocol <sha>, create-dynamicagents <sha>, dev-agents <sha>; <any that were behind their main>.
+Read at: agents-core <sha>, agents-plugins <sha>, g2a-protocol <sha>, create-dynamicagents <sha>, dev-agents <sha>; <any that were behind their main>.
 
 ## Attempts, last three months
 
 | hypothesis | run (UTC) | status | what was researched, tested and ruled out | issues | kind, angle |
 | ---------- | --------- | ------ | ----------------------------------------- | ------ | ----------- |
 | the step timeout is spelled in both the workflow and the host | 2026-09-02T09:12:05Z | ruled out | Both spellings are real, and they cannot diverge: the host derives its copy from the workflow's at construction and a spec pins the derivation. Re-opening this needs a second literal, not a second reader | | refactor, simplify lenses |
-| a scaffolded project's pipeline declares no join target, so a message cannot join a running task | 2026-09-14T15:40:11Z | filed | Confirmed against core's documented `joins` semantics and the reference deployment, which sets it on every tenant. Depth found the same omission in the sub-agent template | dynamicagents/create-dynamicagents#71 | bug, sibling parity |
+| a scaffolded project's pipeline declares no join target, so a message cannot join a running task | 2026-09-14T15:40:11Z | filed | Confirmed against agents-core's documented `joins` semantics and the reference deployment, which sets it on every tenant. Depth found the same omission in the sub-agent template | dynamicagents/create-dynamicagents#71 | bug, sibling parity |
 | a comment counts a template's regions, and the count is wrong | 2026-09-14T15:40:11Z | filed | Confirmed: seven `$when` pairs against "six regions" in the comment, wrong since the commit that wrote both | dynamicagents/create-dynamicagents#72 | docs, house rules |
 | the retry ceiling branch handles a case no caller can reach | 2026-09-14T15:40:11Z | inconclusive | Established the branch and that no call site passes the value that enters it. Whether a gatekeeper can is unresolved: it needs reading a repository this run does not have. Worth a window of its own | | refactor, failure paths |
 ````

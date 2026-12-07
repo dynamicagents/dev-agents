@@ -23,7 +23,7 @@ a workspace root they are `.agents/skills/superproject/scripts/<name>.mjs`. A wo
 
 | npm script | runs | what it does |
 | --- | --- | --- |
-| `npm run bootstrap` | `scripts/bootstrap.mjs` | submodule urls, init, flattened symlinks, every submodule on its branch, `npm ci` where `node_modules` is empty, then the skill links. **Run it first.** |
+| `npm run bootstrap` | `scripts/bootstrap.mjs` | submodule urls, init, flattened symlinks, every submodule on its branch, `npm ci` where a submodule has a `package.json` and an empty `node_modules`, then the skill links. **Run it first.** |
 | `npm run sync` | `scripts/sync.mjs` | every submodule on its declared branch, fast-forwarded |
 | `npm run submodules:check` | `scripts/submodules.mjs` | the submodules would survive a clone |
 | `npm run skills` | `scripts/skills.mjs` | every skill in `.agents/skills/` linked into `.claude/skills/` |

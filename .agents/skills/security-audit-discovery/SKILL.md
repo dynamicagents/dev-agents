@@ -46,8 +46,8 @@ says what was attempted and nothing a reader could act on.
 
 **Both workspaces.** The train is the checkout this session starts in, `dev-agents` and its
 submodules. The gates are the other side of every crossing the train is reached through,
-and nothing checks them out for the run: `dev-gates` holds `slack-gatekeeper` and its own
-pin of `g2a-protocol`. So before it forms a hypothesis, the run clones them:
+and nothing checks them out for the run: `dev-gates` holds `gates-core`, `gates-plugins` and
+its own pin of `g2a-protocol`. So before it forms a hypothesis, the run clones them:
 
 ```bash
 mkdir -m 700 -p /tmp/security-audit-handoff   # the mode is step 10's
@@ -69,10 +69,11 @@ because the handoff directory outlives a run: an earlier run's clone is older co
 `git clone` refuses a directory that is not empty. The run keeps the path `mktemp` printed
 and reads the gates from there. A hop on the gate's side of a
 crossing is then read like any other, never assumed or left as the step a finding could
-not walk.
+not walk. Where the gates' repositories hold no code for that side yet, the hop is a limit
+the report states, and a deployment outside both workspaces is not read in its place.
 
 **Every repository is read at its default branch's tip**, because that is what ships: the
-gatekeeper and starter deploy each green push to `main`, and the libraries release from it.
+libraries release from it.
 A recursive clone checks out each gitlink instead, which is dev-gates' known-good
 combination and lags `main` by design, so `--remote-submodules` takes each submodule's
 declared branch, the way the train's own submodules are kept on theirs. `HEAD`, wherever
@@ -235,8 +236,8 @@ Capability is read from status codes only. **Never read, echo, log or copy a cre
 ## 4. Form the hypotheses
 
 **Read the constraints first.** Each repository's `AGENTS.md` states what must not be
-weakened: core's zero-trust constraints, `g2a-protocol`'s rules for the wire, starter's
-cancellation invariant and its isolation check, and the gatekeeper's own. A constraint
+weakened, agents-core's zero-trust constraints and `g2a-protocol`'s rules for the wire among
+them. A constraint
 stated that plainly is rarely broken head-on. It is composed around, and that is where to
 look.
 
@@ -264,12 +265,12 @@ not resolve from every checkout:
   submissions, and who in a conversation may answer a question or approve one.
 - **Registration**: how an agent and its callback come to be trusted, onboarding, and what
   the gate's admin agent may change.
-- **The gate's built-in agents**: core tenants inside the gate's own Worker, called with the
-  same token and callback a remote agent gets.
+- **The gate's built-in agents**: agents-core tenants inside the gate's own Worker, called
+  with the same token and callback a remote agent gets.
 - **Output reaching a person**: what an agent's reply, a model's text or a link becomes
   once it is rendered where people read it.
-- **Versions across the wire**: which `g2a-protocol` and which core each side installs, and
-  what one side accepts that the other no longer sends, or the reverse.
+- **Versions across the wire**: which `g2a-protocol` and which agents-core each side
+  installs, and what one side accepts that the other no longer sends, or the reverse.
 - **The durable task lifecycle**: accept, cancel, retry, idempotency, settle, the delivery
   outbox, retention, and the guarded writes that decide each.
 - **Delegation**: a step job, a subagent, what a child may read and what it leaves behind.

@@ -38,7 +38,8 @@ count being unchanged immediately afterwards. A body with no `title` cannot crea
 issue, which is what makes it safe to probe a mutating endpoint with.
 
 The credential a CLI session uses is **not** the Worker's `GITHUB_TOKEN` binding (see
-`starter/wrangler.jsonc` and the egress module in plugins' GitHub repo plugin). A scope
+`wrangler.jsonc` in `Looping-AI/coding-agents` and the egress module in agents-plugins' GitHub
+repo plugin). A scope
 granted to the deployment does not reach a session, and the reverse is equally true, so
 name which one refused when reporting a block.
 
@@ -69,7 +70,7 @@ makes the read-back below work.
 | refactor | `enhancement` |
 
 All three are GitHub's default labels, and `gh label list -R dynamicagents/<repo>` shows each
-in every repository of the train: dev-agents, core, plugins, starter, g2a-protocol and
+in every repository of the train: dev-agents, agents-core, agents-plugins, g2a-protocol and
 create-dynamicagents. A bundle passes one `--label` per kind it holds.
 
 **What GitHub does with a label that does not exist is not established here**, and that is

@@ -63,7 +63,8 @@ The clone goes under that directory because it is the one place this run writes 
 block), and it is outside every checkout. It goes in a directory of its own, because the
 directory outlives a run and `git clone` refuses one that is not empty. The run keeps the path
 `mktemp` printed. `--remote-submodules` puts each submodule at its declared branch's tip rather
-than at dev-gates' pin, which lags `main` by design while the gatekeeper deploys `main`.
+than at dev-gates' pin, which lags `main` by design while `main` is what each repository ships
+next.
 
 **Name the commit read in every repository**, both workspaces (`git -C <dir> rev-parse HEAD`).
 A permalink cites it, the report's `Read at:` line carries it, and a proposal about a boundary
@@ -397,8 +398,8 @@ Reading every repository in the train at a pinned combination adds rules:
   checkout, so confirm `find -type l` is empty under the staging directory before running
   anything there.
 - **Leave every checkout as you found it, which is not the same as leaving it clean.** Prefer
-  `git`, `rg` and `gh`, which write nothing. Some commands do write: starter's `npm run check`
-  runs `wrangler types`, and a playback run has dirtied core's cassettes before. Before running
+  `git`, `rg` and `gh`, which write nothing. Some commands do write: a playback run has dirtied
+  agents-core's cassettes before. Before running
   one of those, read `git status` in that checkout:
   - **Already dirty: do not run it there.** Somebody's uncommitted work is in the way, and after
     the command the run cannot tell their changes from its own, so the one rule it could follow
@@ -625,8 +626,8 @@ repositories is **one issue**, in the repository whose change takes the decision
 others then follow a release; the effects are a section of that issue. `dev-agents` takes a
 proposal about the train as a whole, about the crossing with the gates, or about this workspace
 and its own files, which is what its `SECURITY.md` scope and the workspace `AGENTS.md` already
-say for a finding no single component owns. A decision the gatekeeper alone owns goes to its own
-repository.
+say for a finding no single component owns. A decision the gates alone own goes to the gates
+repository whose change takes it.
 
 **A bundle is one issue per repository per run**, holding the wrongness this run met there, each
 a task-list line that stands on its own with its evidence and its fix, so that one pull request
