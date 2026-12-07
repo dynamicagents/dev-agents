@@ -13,14 +13,14 @@ authoritative for it.
 | [`create-dynamicagents`](create-dynamicagents/AGENTS.md) | the CLI behind `npm create dynamicagents`, which scaffolds gates, leaders and agents on the framework |
 
 Dependencies run `g2a-protocol` → `agents-core` → `agents-plugins`, and never back.
-A gatekeeper is g2a-protocol's other consumer, on the other side of the wire; the
+A gate is g2a-protocol's other consumer, on the other side of the wire; the
 gates side of the system is the `dev-gates` workspace.
 
 The deployments built on the train live outside it, and none is checked out here.
 Looping AI's own are
 [`Looping-AI/coding-agents`](https://github.com/Looping-AI/coding-agents), several
 agents mounted in one Worker, and
-[`Looping-AI/slack-gate`](https://github.com/Looping-AI/slack-gate), a gatekeeper
+[`Looping-AI/slack-gate`](https://github.com/Looping-AI/slack-gate), a gate
 whose built-in agents are agents-core tenants. Each takes the train from npm, so a
 change one of them needs reaches it only once it is published — "A release, end to
 end" under "Working across the repos".
