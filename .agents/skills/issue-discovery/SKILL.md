@@ -167,9 +167,8 @@ step 10 files under.
 
 **Read the constraints first.** Each repository's `AGENTS.md` states what must not be
 weakened and where a thing is supposed to live: the workspace's own "Where a change goes"
-table, core's "The line core does not cross", starter's "Where a thing goes", "The two
-invariants that have already broken once" and "Size ceilings", g2a-protocol's "The three
-rules", plugins' rule that no subpath's module graph may reach a sibling's, and
+table, agents-core's "The line core does not cross", g2a-protocol's "The three rules",
+agents-plugins' rule that no subpath's module graph may reach a sibling's, and
 create-dynamicagents' "What it writes, and why that is pinned". A rule stated that plainly
 is the cheapest finding there is, because the repository has already agreed with it.
 
@@ -212,9 +211,8 @@ that count before it picks.
   last run: what a reviewer caught once is a pattern to look for everywhere else.
 - **Contract against behaviour.** A doc comment, a README or an `AGENTS.md` sentence held
   against the code it describes, read at `HEAD`.
-- **Sibling parity.** Things meant to agree that nothing checks: create-dynamicagents'
-  templates against starter's files, core's checker copies against plugins', one tenant
-  against another.
+- **Sibling parity.** Things meant to agree that nothing checks: agents-core's checker
+  copies against agents-plugins', one tenant against another.
 - **Failure paths.** What a consumer or an end user meets when something goes wrong: an
   error that does not say what to do next, a catch that swallows, a retry with no bound, a
   cancel that keeps going.
@@ -239,8 +237,8 @@ that count before it picks.
   - *Efficiency*: redundant work, independent operations run in sequence, blocking work on a
     hot path, a long-lived object built from a closure that keeps its scope alive.
   - *Altitude*: a symptom patched where the cause lives deeper: durable-execution logic in
-    the deployment, a capability's Durable Object outside plugins, prompt copy or a number
-    in core.
+    the deployment, a capability's Durable Object outside agents-plugins, prompt copy or a
+    number in agents-core.
 
 **The rotation rule.** The first wave always takes *changed since the last run*, and at least
 one angle the previous report did not use; where it used every one, the angle it confirmed
@@ -342,9 +340,9 @@ Reading every repository in the train at a pinned combination adds rules:
   checkout, so confirm `find -type l` is empty under the staging directory before running
   anything there.
 - **Leave every checkout as you found it, which is not the same as leaving it clean.**
-  Prefer `git`, `rg` and `gh`, which write nothing. Some commands do write: starter's
-  `npm run check` runs `wrangler types`, and a playback run has dirtied core's cassettes
-  before. Before running one of those, read `git status` in that checkout:
+  Prefer `git`, `rg` and `gh`, which write nothing. Some commands do write: a playback run
+  has dirtied agents-core's cassettes before. Before running one of those, read `git status`
+  in that checkout:
   - **Already dirty: do not run it there.** Somebody's uncommitted work is in the way, and
     after the command the run cannot tell their changes from its own, so the one rule it
     could follow next, restore, is the one that would destroy their work. Read that

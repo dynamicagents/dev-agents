@@ -17,10 +17,11 @@ Then launch your agent from this directory.
 | repo | |
 | ---- | --- |
 | [`g2a-protocol`](https://github.com/dynamicagents/g2a-protocol) | the gatekeeper↔agent wire contract |
-| [`core`](https://github.com/dynamicagents/core) | the mandatory foundation |
-| [`plugins`](https://github.com/dynamicagents/plugins) | optional composable capabilities |
-| [`starter`](https://github.com/dynamicagents/starter) | the train's reference deployment |
+| [`agents-core`](https://github.com/dynamicagents/agents-core) | the mandatory foundation |
+| [`agents-plugins`](https://github.com/dynamicagents/agents-plugins) | optional composable capabilities |
 | [`create-dynamicagents`](https://github.com/dynamicagents/create-dynamicagents) | the CLI that scaffolds gates, leaders and agents |
+
+The deployments built on them, Looping AI's own included, live outside this workspace.
 
 [`AGENTS.md`](AGENTS.md) is the working guide — where a change goes, how the publish
 train runs, and the conventions that span more than one repo. It is symlinked to

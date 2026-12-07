@@ -32,6 +32,10 @@
  * this safe to re-run rather than only useful once: `npm ci` deletes the tree
  * before rebuilding it, and for a Worker repo that takes minutes. `--force` when
  * you do want the clean rebuild.
+ *
+ * It is skipped too where a submodule has no `package.json`: a repository that
+ * is not an npm package yet has nothing to install, and `npm ci` there fails, and
+ * would stop the run before the submodules after it and the skill links.
  */
 
 import { existsSync, readdirSync } from "node:fs";
@@ -47,10 +51,12 @@ help(`
 Usage: node bootstrap.mjs [--force]
 
 Set up a workspace clone: submodule urls, uninitialized submodules, flattened
-symlinks, every submodule on its declared branch, npm ci in each submodule whose
-node_modules is empty, and the skill links. Run from the workspace root.
+symlinks, every submodule on its declared branch, npm ci in each submodule with
+a package.json and an empty node_modules, and the skill links. Run from the
+workspace root.
 
-  --force   run npm ci in every submodule, even where node_modules exists
+  --force   run npm ci in every submodule with a package.json, even where
+            node_modules exists
 `);
 
 const root = workspaceRoot();
@@ -90,7 +96,12 @@ console.log("\nSubmodules:");
 report(sync(root));
 
 const skipped = [];
+const unpackaged = [];
 for (const [, { path }] of subs) {
+  if (!existsSync(join(root, path, "package.json"))) {
+    unpackaged.push(path);
+    continue;
+  }
   const modules = join(root, path, "node_modules");
   if (!force && existsSync(modules) && readdirSync(modules).length > 0) {
     skipped.push(path);
@@ -99,6 +110,7 @@ for (const [, { path }] of subs) {
   run("npm", ["ci"], join(root, path));
 }
 if (skipped.length > 0) console.log(`\nnode_modules present, install skipped: ${skipped.join(", ")} (--force to reinstall)`);
+if (unpackaged.length > 0) console.log(`\nNo package.json, nothing to install: ${unpackaged.join(", ")}`);
 
 run("node", [join(here, "skills.mjs")]);
 

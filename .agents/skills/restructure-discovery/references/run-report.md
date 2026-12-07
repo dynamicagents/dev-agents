@@ -35,16 +35,16 @@ Decisions read: <the stated decision, and where it is written>, … ; <any whose
 Outside reading: <what was read beyond these repositories>; the web probe was answered by <page>.
 Clock: the search closed at <time>; depth closed at <time>; <what, if anything, the clock stopped>.
 Stopped at: third confirmation, then deepened (or: clock, with <n> confirmed and <what was in flight>; or: moves exhausted, then deepened, with <n> confirmed).
-Read at: core <sha>, plugins <sha>, starter <sha>, g2a-protocol <sha>, create-dynamicagents <sha>, dev-agents <sha>, dev-gates <sha>, slack-gatekeeper <sha>; <any that were behind their main>.
+Read at: agents-core <sha>, agents-plugins <sha>, g2a-protocol <sha>, create-dynamicagents <sha>, dev-agents <sha>, dev-gates <sha>, gates-core <sha>, gates-plugins <sha>; <any that were behind their main>.
 
 ## Attempts, last three months
 
 | hypothesis | run (UTC) | status | what was researched, tested and ruled out | issues | move, class |
 | ---------- | --------- | ------ | ----------------------------------------- | ------ | ----------- |
-| core's vitest ceiling is held by an upstream crash that may be fixed | 2026-09-02T09:12:05Z | ruled out | The premise is core's `AGENTS.md` measurement of the Workers pool losing spec files on vitest 5, and it still holds: re-ran the suite on the pinned pool and on the newer one in a clone under /tmp, and the newer one still loses files to the 1009 reason. The upstream issue is still open. Re-opening this needs a release that changes that measurement, not a second reading of the same issue | | re-check a stated premise, measured |
+| agents-core's vitest ceiling is held by an upstream crash that may be fixed | 2026-09-02T09:12:05Z | ruled out | The premise is agents-core's `AGENTS.md` measurement of the Workers pool losing spec files on vitest 5, and it still holds: re-ran the suite on the pinned pool and on the newer one in a clone under /tmp, and the newer one still loses files to the 1009 reason. The upstream issue is still open. Re-opening this needs a release that changes that measurement, not a second reading of the same issue | | re-check a stated premise, measured |
 | the gate and the train each declare the wire contract's constants, and a shared package now exists for them | 2026-09-14T15:40:11Z | filed | Confirmed: both sides spell the same values, read at both HEADs, and the shared package is published and installed on one side already. Depth established which side owns the change and what the other does after a release | dynamicagents/dev-agents#88 | extract a shared home, measured |
 | the scaffold could hand a new project its toolchain from a published preset rather than copying it | 2026-09-14T15:40:11Z | forecast too thin | Established what is copied today and that a preset would hold it, which is a derived gain and the strongest here: nothing counts what the copying costs, and no reference project was found that moved the same way, so no gain reached measured or demonstrated. What would change it is a count of the drift between a scaffolded project and the template it came from | | change how a consumer starts, derived |
-| plugins' container could install its toolchain from the lockfile the image already carries | 2026-09-14T15:40:11Z | inconclusive | Established where the install happens and what it reads. Whether the image's lockfile covers it was unresolved when the search ended at the third confirmation. Worth a window of its own | | adopt instead of own, |
+| agents-plugins' container could install its toolchain from the lockfile the image already carries | 2026-09-14T15:40:11Z | inconclusive | Established where the install happens and what it reads. Whether the image's lockfile covers it was unresolved when the search ended at the third confirmation. Worth a window of its own | | adopt instead of own, |
 ````
 
 **The rows are examples and not history.** What they show is the level the summary column is
