@@ -16,7 +16,7 @@ Then launch your agent from this directory.
 
 | repo | |
 | ---- | --- |
-| [`g2a-protocol`](https://github.com/dynamicagents/g2a-protocol) | the gatekeeper↔agent wire contract |
+| [`g2a-protocol`](https://github.com/dynamicagents/g2a-protocol) | the gate↔agent wire contract |
 | [`agents-core`](https://github.com/dynamicagents/agents-core) | the mandatory foundation |
 | [`agents-plugins`](https://github.com/dynamicagents/agents-plugins) | optional composable capabilities |
 | [`create-dynamicagents`](https://github.com/dynamicagents/create-dynamicagents) | the CLI that scaffolds gates, leaders and agents |
