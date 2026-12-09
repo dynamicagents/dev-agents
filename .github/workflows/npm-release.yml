@@ -155,8 +155,15 @@ jobs:
         run: npm publish
 
   # Only once the version is on npm, so a tag never names a release that failed
-  # to ship. Still runs on every green main and still no-ops when the release
-  # already exists, so ordinary merges and re-runs cost nothing.
+  # to ship. Still runs on every green main and still no-ops when the version is
+  # already tagged or released, so ordinary merges and re-runs cost nothing.
+  #
+  # Every version gets its tag, and only a minor or a major gets a GitHub
+  # release. A minor is the one release a consumer has to move a range for, so
+  # its notes are the ones read, and a release per patch would bury them. Its
+  # notes start at the previous minor rather than at the last tag, so the
+  # patches in between are in the one list a consumer moving its range reads.
+  # Which bump a change takes is dev-skills' `releases` skill.
   release:
     needs: publish
     timeout-minutes: 5
@@ -171,7 +178,7 @@ jobs:
       # first versions were released bare keeps them that way: the unprefixed
       # lookup below is only so a version released under the old scheme is not
       # released twice.
-      - name: Release this version, if it has none
+      - name: Tag this version, and release it if it is a minor
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -181,6 +188,11 @@ jobs:
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
+          minor=false
+          if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.0$ ]]; then
+            minor=true
+          fi
+
           for tag in "v$VERSION" "$VERSION"; do
             if gh release view "$tag" >/dev/null 2>&1; then
               echo "$VERSION is already released as $tag — nothing to do."
@@ -218,9 +230,37 @@ jobs:
               echo "Refusing to cut a release the tag would misname." >&2
               exit 1
             fi
+            if [ "$minor" != true ]; then
+              echo "v$VERSION is already tagged at $SHA, and a patch gets no release."
+              exit 0
+            fi
+          fi
+
+          if [ "$minor" != true ]; then
+            gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$SHA" >/dev/null
+            echo "Tagged v$VERSION at $SHA. A patch gets no release."
+            exit 0
+          fi
+
+          # The highest `X.Y.0` tag below this version, in either spelling. A
+          # package with none starts its notes wherever GitHub would. Read into a
+          # variable first, so a failed listing stops the step rather than
+          # quietly starting the notes in the wrong place.
+          tags="$(gh api "repos/$GH_REPO/tags" --paginate --jq '.[].name')"
+          since="$(
+            {
+              printf '%s\n' "$tags" | awk -v cur="$VERSION" '
+                { v = $0; sub(/^v/, "", v) }
+                v ~ /^[0-9]+\.[0-9]+\.0$/ && v != cur { print v, $0 }'
+              echo "$VERSION ="
+            } | sort -V | awk '$2 == "=" { print last; exit } { last = $2 }'
+          )"
+          notes=(--generate-notes)
+          if [ -n "$since" ]; then
+            notes+=(--notes-start-tag "$since")
           fi
 
           gh release create "v$VERSION" \
             --target "$SHA" \
             --title "v$VERSION" \
-            --generate-notes
+            "${notes[@]}"
