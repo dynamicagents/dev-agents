@@ -204,14 +204,10 @@ jobs:
           # some earlier run and SHA is only whatever is on main now — a later
           # commit that changed no version would be tagged as the source of an
           # artifact it never produced. npm records the publishing commit as
-          # `gitHead`; make it agree, or stop and let a human cut the tag.
+          # `gitHead`, so that is the commit a tag has to name.
+          built="$SHA"
           if [ "$PUBLISHED" != "true" ]; then
-            head="$(npm view "$NAME@$VERSION" gitHead 2>/dev/null || true)"
-            if [ "$head" != "$SHA" ]; then
-              echo "npm built $NAME@$VERSION from ${head:-an unrecorded commit}, not $SHA." >&2
-              echo "Refusing to tag a commit the registry does not name." >&2
-              exit 1
-            fi
+            built="$(npm view "$NAME@$VERSION" gitHead 2>/dev/null || true)"
           fi
 
           # `gh release view` above sees releases, not tags, and the two come
@@ -220,20 +216,33 @@ jobs:
           # exists", so a leftover tag silently attaches this release to the
           # commit it already points at and `--target` below is ignored.
           #
+          # A patch has no release for that lookup to find, so its tag is what
+          # says a later green main has nothing left to do. It is checked
+          # against the commit npm built from rather than against SHA, or every
+          # merge after a patch would be refused below.
+          #
           # Gated on gh's exit status, not on the captured text: `gh api --jq`
           # prints the error body to stdout on a 422, so a missing tag read
           # through `|| true` would look like a mismatching sha and refuse
           # every ordinary release.
           if tagged="$(gh api "repos/$GH_REPO/commits/v$VERSION" --jq .sha 2>/dev/null)"; then
-            if [ "$tagged" != "$SHA" ]; then
-              echo "Tag v$VERSION already exists at $tagged, not $SHA." >&2
+            if [ "$tagged" != "$built" ]; then
+              echo "Tag v$VERSION is at $tagged, but npm built $NAME@$VERSION from ${built:-an unrecorded commit}." >&2
               echo "Refusing to cut a release the tag would misname." >&2
               exit 1
             fi
             if [ "$minor" != true ]; then
-              echo "v$VERSION is already tagged at $SHA, and a patch gets no release."
+              echo "v$VERSION is already tagged at $tagged, and a patch gets no release."
               exit 0
             fi
+          fi
+
+          # Whatever is left to create names SHA, so SHA has to be the commit
+          # npm built from. Otherwise stop, and let a human cut the tag.
+          if [ "$built" != "$SHA" ]; then
+            echo "npm built $NAME@$VERSION from ${built:-an unrecorded commit}, not $SHA." >&2
+            echo "Refusing to tag a commit the registry does not name." >&2
+            exit 1
           fi
 
           if [ "$minor" != true ]; then
