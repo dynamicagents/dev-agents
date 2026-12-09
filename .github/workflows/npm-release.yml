@@ -155,15 +155,8 @@ jobs:
         run: npm publish
 
   # Only once the version is on npm, so a tag never names a release that failed
-  # to ship. Still runs on every green main and still no-ops when the version is
-  # already tagged or released, so ordinary merges and re-runs cost nothing.
-  #
-  # Every version gets its tag, and only a minor or a major gets a GitHub
-  # release. A minor is the one release a consumer has to move a range for, so
-  # its notes are the ones read, and a release per patch would bury them. Its
-  # notes start at the previous minor rather than at the last tag, so the
-  # patches in between are in the one list a consumer moving its range reads.
-  # Which bump a change takes is dev-skills' `releases` skill.
+  # to ship. Still runs on every green main and still no-ops when the release
+  # already exists, so ordinary merges and re-runs cost nothing.
   release:
     needs: publish
     timeout-minutes: 5
@@ -178,7 +171,7 @@ jobs:
       # first versions were released bare keeps them that way: the unprefixed
       # lookup below is only so a version released under the old scheme is not
       # released twice.
-      - name: Tag this version, and release it if it is a minor
+      - name: Release this version, if it has none
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -188,11 +181,6 @@ jobs:
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          minor=false
-          if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.0$ ]]; then
-            minor=true
-          fi
-
           for tag in "v$VERSION" "$VERSION"; do
             if gh release view "$tag" >/dev/null 2>&1; then
               echo "$VERSION is already released as $tag — nothing to do."
@@ -204,10 +192,14 @@ jobs:
           # some earlier run and SHA is only whatever is on main now — a later
           # commit that changed no version would be tagged as the source of an
           # artifact it never produced. npm records the publishing commit as
-          # `gitHead`, so that is the commit a tag has to name.
-          built="$SHA"
+          # `gitHead`; make it agree, or stop and let a human cut the tag.
           if [ "$PUBLISHED" != "true" ]; then
-            built="$(npm view "$NAME@$VERSION" gitHead 2>/dev/null || true)"
+            head="$(npm view "$NAME@$VERSION" gitHead 2>/dev/null || true)"
+            if [ "$head" != "$SHA" ]; then
+              echo "npm built $NAME@$VERSION from ${head:-an unrecorded commit}, not $SHA." >&2
+              echo "Refusing to tag a commit the registry does not name." >&2
+              exit 1
+            fi
           fi
 
           # `gh release view` above sees releases, not tags, and the two come
@@ -216,60 +208,19 @@ jobs:
           # exists", so a leftover tag silently attaches this release to the
           # commit it already points at and `--target` below is ignored.
           #
-          # A patch has no release for that lookup to find, so its tag is what
-          # says a later green main has nothing left to do. It is checked
-          # against the commit npm built from rather than against SHA, or every
-          # merge after a patch would be refused below.
-          #
           # Gated on gh's exit status, not on the captured text: `gh api --jq`
           # prints the error body to stdout on a 422, so a missing tag read
           # through `|| true` would look like a mismatching sha and refuse
           # every ordinary release.
           if tagged="$(gh api "repos/$GH_REPO/commits/v$VERSION" --jq .sha 2>/dev/null)"; then
-            if [ "$tagged" != "$built" ]; then
-              echo "Tag v$VERSION is at $tagged, but npm built $NAME@$VERSION from ${built:-an unrecorded commit}." >&2
+            if [ "$tagged" != "$SHA" ]; then
+              echo "Tag v$VERSION already exists at $tagged, not $SHA." >&2
               echo "Refusing to cut a release the tag would misname." >&2
               exit 1
             fi
-            if [ "$minor" != true ]; then
-              echo "v$VERSION is already tagged at $tagged, and a patch gets no release."
-              exit 0
-            fi
-          fi
-
-          # Whatever is left to create names SHA, so SHA has to be the commit
-          # npm built from. Otherwise stop, and let a human cut the tag.
-          if [ "$built" != "$SHA" ]; then
-            echo "npm built $NAME@$VERSION from ${built:-an unrecorded commit}, not $SHA." >&2
-            echo "Refusing to tag a commit the registry does not name." >&2
-            exit 1
-          fi
-
-          if [ "$minor" != true ]; then
-            gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$SHA" >/dev/null
-            echo "Tagged v$VERSION at $SHA. A patch gets no release."
-            exit 0
-          fi
-
-          # The highest `X.Y.0` tag below this version, in either spelling. A
-          # package with none starts its notes wherever GitHub would. Read into a
-          # variable first, so a failed listing stops the step rather than
-          # quietly starting the notes in the wrong place.
-          tags="$(gh api "repos/$GH_REPO/tags" --paginate --jq '.[].name')"
-          since="$(
-            {
-              printf '%s\n' "$tags" | awk -v cur="$VERSION" '
-                { v = $0; sub(/^v/, "", v) }
-                v ~ /^[0-9]+\.[0-9]+\.0$/ && v != cur { print v, $0 }'
-              echo "$VERSION ="
-            } | sort -V | awk '$2 == "=" { print last; exit } { last = $2 }'
-          )"
-          notes=(--generate-notes)
-          if [ -n "$since" ]; then
-            notes+=(--notes-start-tag "$since")
           fi
 
           gh release create "v$VERSION" \
             --target "$SHA" \
             --title "v$VERSION" \
-            "${notes[@]}"
+            --generate-notes

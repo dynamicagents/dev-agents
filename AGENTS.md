@@ -93,7 +93,7 @@ it. What it does not cover is what a **Worker** gets of `node:`, which is worker
 | how a task's steps run — the task host, the task workflow, a step job | `agents-core` (`/task`, `/workflow`, `/agent`) |
 | which steps a tenant's task runs, what an agent *is*, its name, model ids, budgets and limits | the deployment that mounts it, outside this workspace |
 | what `npm create dynamicagents` asks, or writes into a new project | `create-dynamicagents` |
-| how a published package releases: its guards, the publish, the tag, the notes | here (`.github/workflows/npm-release.yml`), which each package's `release.yml` calls |
+| how a published package releases: its guards, the publish, the tag | here (`.github/workflows/npm-release.yml`), which each package's `release.yml` calls |
 | whether a change is a patch or a minor | the `releases` skill, authored in [`dev-skills`](https://github.com/dynamicagents/dev-skills) and installed in both workspaces |
 | the Node the train develops, tests and runs on | here (the section above), then `.nvmrc`, `engines.node` and `@types/node` in every repository of the train |
 | a repo-level checker more than one repository runs | [`devkit`](https://github.com/dynamicagents/devkit), then a bump in each repository that runs it. The route is under "The devkit" |
@@ -157,8 +157,7 @@ rather than something that rides every merge.
 
 **Publishing: a version bump reaching `main` is what ships it.** On the first green
 Test run for a commit carrying that version, `release.yml` publishes to npm over
-OIDC and only then cuts the tag. A minor also gets a GitHub release, with notes from the
-previous minor on; a patch gets its tag alone. There is no separate publish step to forget and
+OIDC and only then cuts the tag. There is no separate publish step to forget and
 none to take back. Each package's `release.yml` holds only its trigger and calls the
 protocol all of them share, `.github/workflows/npm-release.yml` in this repository,
 at `main`; that file has the guards and the reason for each. Core ships first; a contract change is a three-repo train, so one
