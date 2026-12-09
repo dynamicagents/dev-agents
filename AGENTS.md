@@ -94,6 +94,7 @@ it. What it does not cover is what a **Worker** gets of `node:`, which is worker
 | which steps a tenant's task runs, what an agent *is*, its name, model ids, budgets and limits | the deployment that mounts it, outside this workspace |
 | what `npm create dynamicagents` asks, or writes into a new project | `create-dynamicagents` |
 | how a published package releases: its guards, the publish, the tag | here (`.github/workflows/npm-release.yml`), which each package's `release.yml` calls |
+| whether a change is a patch or a minor | the `releases` skill, authored in [`dev-skills`](https://github.com/dynamicagents/dev-skills) and installed in both workspaces |
 | the Node the train develops, tests and runs on | here (the section above), then `.nvmrc`, `engines.node` and `@types/node` in every repository of the train |
 | a repo-level checker more than one repository runs | [`devkit`](https://github.com/dynamicagents/devkit), then a bump in each repository that runs it. The route is under "The devkit" |
 | what one repository scans, exempts or allows for such a checker | that repository's own `devkit.config.mjs` |
@@ -167,13 +168,16 @@ The release gate reads the **registry** — is `name@version` already published?
 the commit log, so batching is safe: a merge of many commits and one bump publishes
 once, and a merge with no bump does nothing.
 
-**A release, end to end.** Each step waits for the one before it to be on npm.
+**A release, end to end.** This is the order a core minor takes, and each step waits for
+the one before it to be on npm. A core patch reaches every range that admits it without the
+steps after the first, unless it renames or removes an `@internal` export plugins imports;
+which bump a change takes is the `releases` skill's.
 
 1. **agents-core:** a PR into `main` that bumps the version.
 2. **agents-plugins:** a PR into `main` with the bump, the agents-core devDependency and
    peer range moved to the new version, and any git ref removed.
 3. **create-dynamicagents:** a PR into `main` moving `TRAIN` in `src/train.ts` to the new
-   ranges, with a bump, so a project scaffolded from then on starts on the new train.
+   ranges, with a patch bump, so a project scaffolded from then on starts on the new train.
 
 A deployment then moves on its own schedule, and each of Looping AI's says how in its
 own `AGENTS.md`.
@@ -226,7 +230,7 @@ So a fix to a checker is not a change to the repository that noticed it:
    train gets one verdict, and a bump left behind is a repository quietly running an
    older answer.
 
-**A widened check is verified against each consumer before its bump moves there**, the
+**A widened check is verified against each consumer before it is released**, the
 way agents-plugins probes a Claude Code version before a deployment pins it. A checker that reports
 something new reports it in whichever repository is next to install it, and finding that
 out from a red `main` is how a round turns into four.
@@ -360,7 +364,7 @@ Skills live in `.agents/skills/`, and `.claude/skills/` holds a relative link to
 which is where Claude Code looks. Both are committed, and `skills-lock.json` records where
 each installed skill came from:
 
-- **`superproject`, `pull-requests` and the discovery skills** are authored in
+- **`superproject`, `pull-requests`, `releases` and the discovery skills** are authored in
   [`dynamicagents/dev-skills`](https://github.com/dynamicagents/dev-skills), which
   `dev-gates` installs from too. Change one there, never here: the next update overwrites
   this copy.
