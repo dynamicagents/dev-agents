@@ -39,8 +39,8 @@
       "sourceType": "github"
     },
     "releases": {
-      "commit": "d68b789e33e28a30479521bb4482cd893fce3713",
-      "computedHash": "b5ac3f338b24aaf448ac7b907dfdd4feca11257f9ce420686a6ce67588655174",
+      "commit": "b7e9cead00f05f28225bd636e02dec2a5d82c263",
+      "computedHash": "d59031e9d036f741903595fc83bda5cfaf22b94b084689f485fb11106da0a5d1",
       "skillPath": "skills/releases/SKILL.md",
       "source": "dynamicagents/dev-skills",
       "sourceType": "github"
