@@ -170,12 +170,13 @@ once, and a merge with no bump does nothing.
 
 **A release, end to end.** This is the order a core minor takes, and each step waits for
 the one before it to be on npm. A core patch reaches every range that admits it without the
-steps after the first, unless it renames or removes an `@internal` export plugins imports;
-which bump a change takes is the `releases` skill's.
+steps after the first; which bump a change takes is the `releases` skill's.
 
 1. **agents-core:** a PR into `main` that bumps the version.
-2. **agents-plugins:** a PR into `main` with the bump, the agents-core devDependency and
-   peer range moved to the new version, and any git ref removed.
+2. **agents-plugins:** a PR into `main` with the bump, the agents-core devDependency moved
+   to the new version, and any git ref removed. The peer range widens to admit it, in a
+   patch, when plugins runs on it unchanged; its floor moves onto it, in a minor, only when
+   plugins needed a change for it.
 3. **create-dynamicagents:** a PR into `main` moving `TRAIN` in `src/train.ts` to the new
    ranges, with a patch bump, so a project scaffolded from then on starts on the new train.
 
