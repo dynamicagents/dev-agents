@@ -170,7 +170,9 @@ once, and a merge with no bump does nothing.
 
 **A release, end to end.** This is the order a core minor takes, and each step waits for
 the one before it to be on npm. A core patch reaches every range that admits it without the
-steps after the first; which bump a change takes is the `releases` skill's.
+steps after the first, unless it renames or removes an export plugins imports, when a plugins
+patch raising its core floor follows in the same sitting; which bump a change takes is the
+`releases` skill's.
 
 1. **agents-core:** a PR into `main` that bumps the version.
 2. **agents-plugins:** a PR into `main` with the bump, the agents-core devDependency moved
