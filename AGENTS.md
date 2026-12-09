@@ -7,7 +7,7 @@ authoritative for it.
 
 | repo | what it is |
 | ---- | ---------- |
-| [`g2a-protocol`](g2a-protocol/AGENTS.md) | the gatekeeper↔agent wire contract: constants and pure functions, no dependencies |
+| [`g2a-protocol`](g2a-protocol/AGENTS.md) | the gate↔agent wire contract: constants and pure functions, no dependencies |
 | [`agents-core`](agents-core/AGENTS.md) | the mandatory foundation — zero-trust A2A, the durable task lifecycle, the delegating loop |
 | [`agents-plugins`](agents-plugins/AGENTS.md) | optional composable capabilities, one subpath export each |
 | [`create-dynamicagents`](create-dynamicagents/AGENTS.md) | the CLI behind `npm create dynamicagents`, which scaffolds gates, leaders and agents on the framework |
@@ -590,8 +590,8 @@ Where it lands is the repository that **owns the code**. For the audit that incl
 `dev-agents`, for a finding about this workspace itself or about the train as a whole. That
 second case is not an edge one: a run looking for what no single component owns arrives
 there whenever the sequence needs hops in more than one repository, and `SECURITY.md`
-scopes `dev-agents` to both. A sequence across the gatekeeper crossing, with hops on both
-sides of it, is the train's too and lands here; a finding the gatekeeper alone owns goes to
+scopes `dev-agents` to both. A sequence across the gate crossing, with hops on both
+sides of it, is the train's too and lands here; a finding the gate alone owns goes to
 its own repository. `issue-discovery` files in `dev-agents` only what its own files hold,
 because a root cause is nearly always in one component's code.
 
