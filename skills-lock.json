@@ -38,6 +38,13 @@
       "source": "dynamicagents/dev-skills",
       "sourceType": "github"
     },
+    "releases": {
+      "commit": "d68b789e33e28a30479521bb4482cd893fce3713",
+      "computedHash": "b5ac3f338b24aaf448ac7b907dfdd4feca11257f9ce420686a6ce67588655174",
+      "skillPath": "skills/releases/SKILL.md",
+      "source": "dynamicagents/dev-skills",
+      "sourceType": "github"
+    },
     "restructure-discovery": {
       "commit": "503a2f1f4346fc4bc52080fb8ad9eb1ebaa5d737",
       "computedHash": "ab757d8c75862d1867049426a1a0a50de049568ec773249778b12805201d088b",
