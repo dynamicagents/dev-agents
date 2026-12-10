@@ -8,6 +8,10 @@ node_modules/
 # through them. This line is for anything that lands at the root.
 .env*
 
+# The cloudflare-inspect skill's credentials: a Cloudflare API token, read from the directory
+# the script runs in. `.env*` does not match it.
+.cf.env
+
 CLAUDE.local.md
 
 # Claude Code's local settings: a permission allowlist is one machine's choice, not the

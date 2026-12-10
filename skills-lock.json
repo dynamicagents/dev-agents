@@ -18,6 +18,13 @@
       "source": "cloudflare/skills",
       "sourceType": "github"
     },
+    "cloudflare-inspect": {
+      "commit": "3ad212bac4234612bdcaf74b0ea8d35c4f1828ae",
+      "computedHash": "ee3037ab19820ffefdbd8d7688648d54d6ab4ba7c2a6546d636cf0dbaf660640",
+      "skillPath": "skills/cloudflare-inspect/SKILL.md",
+      "source": "dynamicagents/dev-skills",
+      "sourceType": "github"
+    },
     "durable-objects": {
       "computedHash": "446310ffe91f7c8cd19f63f3605ce1c0ba03f206867b9a2be411f07c737e0b93",
       "skillPath": "skills/durable-objects/SKILL.md",

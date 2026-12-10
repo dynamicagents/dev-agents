@@ -367,7 +367,8 @@ Skills live in `.agents/skills/`, and `.claude/skills/` holds a relative link to
 which is where Claude Code looks. Both are committed, and `skills-lock.json` records where
 each installed skill came from:
 
-- **`superproject`, `pull-requests`, `releases` and the discovery skills** are authored in
+- **`superproject`, `pull-requests`, `releases`, `cloudflare-inspect` and the discovery
+  skills** are authored in
   [`dynamicagents/dev-skills`](https://github.com/dynamicagents/dev-skills), which
   `dev-gates` installs from too. Change one there, never here: the next update overwrites
   this copy.
