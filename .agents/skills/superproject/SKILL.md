@@ -70,12 +70,6 @@ An existing checkout keeps whatever url `git submodule init` copied into it unti
 `git submodule sync --recursive` moves it. `npm run bootstrap` runs that first, so re-running it
 is enough.
 
-**A `git+ssh://` line in a submodule's `package-lock.json` is not the same problem**, and
-changing it makes things worse. npm records the ssh spelling for a GitHub dependency because
-that is what pacote's `repoUrl()` returns for a hosted repo, then downloads the codeload HTTPS
-tarball rather than cloning, precisely because the two match. Spell it `git+https://` and they
-stop matching, and npm falls back to a real clone.
-
 ## The submodule pointers
 
 A pointer is a **known-good combination**, not a mirror of each submodule's branch. Every commit
