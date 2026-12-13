@@ -190,10 +190,12 @@ While a change needs upstream work that is not yet published, agents-plugins may
 its agents-core devDependency at agents-core's `main` by git ref; its Release refuses to
 publish while one is left, so the release PR removes it.
 
-Two things make a git ref installable, and both are easy to undo by accident.
+A git ref is installable only while each of these holds, and each is easy to undo by accident.
 `prepare` runs `build` in agents-core and agents-plugins, because `dist/` is not committed and npm
-runs `prepare` when installing a git dependency. And a consumer lists them in
-`allowScripts`, or npm declines to run that `prepare` for them.
+runs `prepare` when installing a git dependency. A consumer lists them in `allowScripts`, or npm
+declines to run that `prepare` for them. And the consumer's `.npmrc` sets `allow-git=root`, since
+npm fetches no git dependency otherwise and `npm ci` fails with `EALLOWGIT`; the release that
+removes the ref removes that line with it.
 
 ### Claude Code's version
 
