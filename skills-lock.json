@@ -36,8 +36,8 @@
       "sourceType": "github"
     },
     "issue-discovery": {
-      "commit": "503a2f1f4346fc4bc52080fb8ad9eb1ebaa5d737",
-      "computedHash": "5665acf9aba0a0768a295900ff3c375647732a54f51b755796cbe5830820a870",
+      "commit": "3911f6eeb30f2264eb8a6a266eadb49df62d05aa",
+      "computedHash": "e6e2c87da3522e25a9313fbc6c5f69e99e0140769b9166accf8af42819abf3dd",
       "skillPath": "skills/issue-discovery/SKILL.md",
       "source": "dynamicagents/dev-skills",
       "sourceType": "github"
@@ -57,8 +57,8 @@
       "sourceType": "github"
     },
     "restructure-discovery": {
-      "commit": "503a2f1f4346fc4bc52080fb8ad9eb1ebaa5d737",
-      "computedHash": "ab757d8c75862d1867049426a1a0a50de049568ec773249778b12805201d088b",
+      "commit": "3911f6eeb30f2264eb8a6a266eadb49df62d05aa",
+      "computedHash": "ffeb727a4ec2e93a70cb52496afe2fd1f0844f7656864144873c72923e4c9e02",
       "skillPath": "skills/restructure-discovery/SKILL.md",
       "source": "dynamicagents/dev-skills",
       "sourceType": "github"
@@ -71,8 +71,8 @@
       "sourceType": "github"
     },
     "security-audit-discovery": {
-      "commit": "503a2f1f4346fc4bc52080fb8ad9eb1ebaa5d737",
-      "computedHash": "e8d02b86046baf53295f9f18eb74272728f3103f1cb288cf5cd026753a6b5569",
+      "commit": "3911f6eeb30f2264eb8a6a266eadb49df62d05aa",
+      "computedHash": "b6fc1f147c9469c907c3a6f41c7b6156a2c587ac865d5adb558cb798b79e3adb",
       "skillPath": "skills/security-audit-discovery/SKILL.md",
       "source": "dynamicagents/dev-skills",
       "sourceType": "github"
