@@ -33,7 +33,7 @@ making each one a brief somebody can decide from.
 work that the owner authorizes after reading the proposal, and a run that started one has
 stopped being a discovery run.
 
-Triggered by a person, or by the Coordinator on a person's behalf. Nothing schedules it.
+Triggered by a person, or by an agent on a person's behalf. Nothing schedules it.
 
 The workspace `AGENTS.md`, under "Discovery runs", carries the evidence gate, the ranking axes,
 the disposition table, the citation rule, the cap and the rules against edits and against

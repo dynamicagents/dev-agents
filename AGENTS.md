@@ -90,8 +90,9 @@ it. What it does not cover is what a **Worker** gets of `node:`, which is worker
 | a capability an agent may or may not have | `agents-plugins` |
 | the Durable Object a capability lives in | `agents-plugins` (a container whose disk is the checkout: `/sandbox`) |
 | what the model is told about a domain | the plugin that owns that domain |
-| how a task's steps run — the task host, the task workflow, a step job | `agents-core` (`/task`, `/workflow`, `/agent`) |
-| which steps a tenant's task runs, what an agent *is*, its name, model ids, budgets and limits | the deployment that mounts it, outside this workspace |
+| how a task's steps run: the task host, the task workflow, a step job, the ledger a harness session keeps | `agents-core` (`/task`, `/workflow`, `/agent`, `/harness`) |
+| a harness that drives a CLI in a container, such as Claude Code or Codex | `agents-plugins` (`/claude-code`, `/codex`) |
+| which steps a tenant's task runs, what an agent *is*, its name, harness, model ids, budgets and limits | the deployment that mounts it, outside this workspace |
 | what `npm create dynamicagents` asks, or writes into a new project | `create-dynamicagents` |
 | how a published package releases: its guards, the publish, the tag | here (`.github/workflows/npm-release.yml`), which each package's `release.yml` calls |
 | whether a change is a patch or a minor | the `releases` skill, authored in [`dev-skills`](https://github.com/dynamicagents/dev-skills) and installed in both workspaces |
@@ -112,10 +113,11 @@ capability lives in — a container, its git, its install — it belongs in
 `StepAgent`. A deployment subclasses it and answers a config, and the config is all
 that stays there.
 
-**An agent is named for what it does** — `coding`, `claude-coordinator` — and one with no
-specialty for its purpose, `generic`. Its classes share one shape, `<Tenant>Host`,
-`<Tenant>Workflow`, `<Tenant>Agent` and so on, which is what `create-dynamicagents`
-scaffolds.
+**An agent is named for what it does**, such as `support` or `release-notes`, and agents
+that differ only in their harness are named for it, as Looping-AI/coding-agents' `claude-code`,
+`codex` and `think` are. Its classes share one shape, `<Tenant>Host`, `<Tenant>Agent`,
+`<Tenant>Session` and so on, and its tasks run on core's `OneStepWorkflow`, which is what
+`create-dynamicagents` scaffolds.
 
 ---
 
@@ -260,9 +262,9 @@ installs.
 
 **An issue is ready to work once the train's owner has approved it**, and approval is the
 `approved` label applied by `tiagoefl`. The label alone proves nothing: anyone with triage
-access or above can apply it, `ada-loopingai` included, which is the account the
-Coordinator's sessions use. So before working an issue, an agent in any context reads who
-applied the label and what changed since:
+access or above can apply it, `ada-loopingai` included, which is the account
+Looping-AI/coding-agents' sessions act as. So before working an issue, an agent in any
+context reads who applied the label and what changed since:
 
 ```bash
 gh api graphql -F o=dynamicagents -F r=<repo> -F n=<issue> -f query='
@@ -379,9 +381,8 @@ each installed skill came from:
   an agent to `sandbox-stable` whenever the dependency is not spelled `@next`. Ignore that
   redirect until upstream catches up.
 
-**The copies are committed because a clone has to carry them.** The deployment's
-`repo_clone` lists a checkout's `.claude/skills` straight after cloning, before any install
-runs, and that list is how the Coordinator knows which skill a prompt may name.
+**The copies are committed because a clone has to carry them.** A session reads a
+checkout's skills as it starts, before any install has run.
 
 Adding, removing and updating a skill, and why the install names two agents, are the
 `superproject` skill's, under its section on the skills a workspace installs. `npm run
@@ -417,7 +418,7 @@ each skill says how it gets them.
 A discovery run happens because the prompt that starts the session names the skill, on
 its first line, as `/<skill-name>`. Claude Code reads that line as an invocation and
 loads the skill before the rest of the prompt. Whoever asked for the run writes that
-line: a person, or the Coordinator delegating for one. That is the whole mechanism:
+line: a person, or an agent delegating for one. That is the whole mechanism:
 nothing in the train carries the choice as a structured input, and neither
 `agents-plugins` nor a deployment knows a discovery skill exists. A prompt without such a line is an ordinary
 session.

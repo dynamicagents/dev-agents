@@ -29,7 +29,7 @@ reads as correct on its own, which is exactly why reading one part at a time doe
 these, and why a depth-first sweep of every file is the wrong shape: a single-component
 bug is what review and `security-review` already cover.
 
-Triggered by a person, or by the Coordinator on a person's behalf. Nothing schedules it.
+Triggered by a person, or by an agent on a person's behalf. Nothing schedules it.
 
 The workspace `AGENTS.md`, under "Discovery runs", carries the evidence gate, the
 disposition table, the citation rule and the rules against edits and against reading a

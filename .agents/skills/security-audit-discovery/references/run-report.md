@@ -109,15 +109,15 @@ like every other line.
 
 ## No second home for the table
 
-The table lives in reports and nowhere else. **Not** in the Coordinator's memory, not in a
-private repository, and not in a store added to hold it. A copy is a second home for one
-fact, and the copy without an expiry is the one that outlives the privacy rules it was
-written under. The Coordinator carries high-level context in ordinary session history, which
-is what that is for.
+The table lives in reports and nowhere else. **Not** in the memory of the agent that
+delegated the run, not in a private repository, and not in a store added to hold it. A copy
+is a second home for one fact, and the copy without an expiry is the one that outlives the
+privacy rules it was written under. That agent carries high-level context in ordinary
+session history, which is what that is for.
 
 ## What the next run is given
 
-A coordinator brief carries the **most recent report's link**, and up to four older,
+A brief carries the **most recent report's link**, and up to four older,
 unexpired report links for the detail behind it. The link is how the window travels: nothing
 copies the table into a brief, and the next run opens the link and reads the table out of it.
 The older links are opened when that detail would change what the run does, and where the

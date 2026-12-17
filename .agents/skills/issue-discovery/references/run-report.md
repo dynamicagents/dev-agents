@@ -163,10 +163,10 @@ on the report behind the link is the run that wrote it saying the same for itsel
 
 ## No second home for the table
 
-The table lives in reports and nowhere else. **Not** in the Coordinator's memory, not in a
-tracking issue, and not in a store added to hold it. A copy is a second home for one fact,
-and the copies do not stay in step. The Coordinator carries high-level context in ordinary
-session history, which is what that is for.
+The table lives in reports and nowhere else. **Not** in the memory of the agent that
+delegated the run, not in a tracking issue, and not in a store added to hold it. A copy is a
+second home for one fact, and the copies do not stay in step. That agent carries high-level
+context in ordinary session history, which is what that is for.
 
 ## When the table cannot be recovered
 

@@ -30,7 +30,7 @@ it costs, tested against the code until it is confirmed or dropped. Not a pass o
 list, and not a list of things that could be nicer. A run makes its attempts in **small
 waves**, keeps the best three, and then goes deep on those three rather than wide on more.
 
-Triggered by a person, or by the Coordinator on a person's behalf. Nothing schedules it.
+Triggered by a person, or by an agent on a person's behalf. Nothing schedules it.
 
 The workspace `AGENTS.md`, under "Discovery runs", carries the evidence gate, the ranking
 axes, the disposition table, the citation rule, the cap and the rules against edits and
