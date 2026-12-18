@@ -34,7 +34,7 @@ Done so far: <n> findings from earlier runs are closed COMPLETED and changed <wh
 Angles: <angle> <attempts>/<confirmed>, … for this run; not used this run: <angles>.
 Clock: the search closed at <time>; depth closed at <time>; <what, if anything, the clock stopped>.
 Stopped at: third confirmation, then deepened (or: clock, with <n> confirmed and <what was in flight>; or: angles exhausted, then deepened, with <n> confirmed).
-Read at: agents-core <sha>, agents-plugins <sha>, g2a-protocol <sha>, create-dynamicagents <sha>, dev-agents <sha>; <any that were behind their main>.
+Read at: agents-core <sha>, agents-harnesses <sha>, agents-plugins <sha>, g2a-protocol <sha>, create-dynamicagents <sha>, dev-agents <sha>; <any that were behind their main>.
 
 ## Attempts, last three months
 

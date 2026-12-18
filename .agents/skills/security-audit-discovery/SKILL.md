@@ -46,7 +46,7 @@ says what was attempted and nothing a reader could act on.
 
 **Both workspaces.** The train is the checkout this session starts in, `dev-agents` and its
 submodules. The gates are the other side of every crossing the train is reached through,
-and nothing checks them out for the run: `dev-gates` holds `gates-core`, `gates-plugins` and
+and nothing checks them out for the run: `dev-gates` holds `gates-core`, `gates-channels` and
 its own pin of `g2a-protocol`. So before it forms a hypothesis, the run clones them:
 
 ```bash
