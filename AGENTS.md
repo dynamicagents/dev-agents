@@ -8,11 +8,15 @@ authoritative for it.
 | repo | what it is |
 | ---- | ---------- |
 | [`g2a-protocol`](g2a-protocol/AGENTS.md) | the gate↔agent wire contract: constants and pure functions, no dependencies |
-| [`agents-core`](agents-core/AGENTS.md) | the mandatory foundation — zero-trust A2A, the durable task lifecycle, the delegating loop |
+| [`agents-core`](agents-core/AGENTS.md) | the mandatory foundation — zero-trust A2A, the durable task lifecycle, and the contract a harness implements |
+| [`agents-harnesses`](agents-harnesses/AGENTS.md) | the harnesses an agent runs on, exactly one each: `think`, `claude-code` and `codex`, with the container a CLI harness runs in |
 | [`agents-plugins`](agents-plugins/AGENTS.md) | optional composable capabilities, one subpath export each |
 | [`create-dynamicagents`](create-dynamicagents/AGENTS.md) | the CLI behind `npm create dynamicagents`, which scaffolds gates, leaders and agents on the framework |
 
-Dependencies run `g2a-protocol` → `agents-core` → `agents-plugins`, and never back.
+Dependencies run `g2a-protocol` → `agents-core` → `agents-harnesses` →
+`agents-plugins`, and never back. An agent runs exactly one harness, as a gate
+implements exactly one channel, and a harness, with everything it needs to run,
+never lives in a package of optional capabilities.
 A gate is g2a-protocol's other consumer, on the other side of the wire; the
 gates side of the system is the `dev-gates` workspace.
 
@@ -30,7 +34,7 @@ before anything of theirs is installed, so it scaffolds onto the train without
 importing any of it.
 
 `@dynamicagents/devkit` stands outside it in the other direction: it is the repo-level
-checkers g2a-protocol, agents-core and agents-plugins share, a devDependency of each and
+checkers g2a-protocol, agents-core, agents-harnesses and agents-plugins share, a devDependency of each and
 an importer of none of them. It is authored in
 [`dynamicagents/devkit`](https://github.com/dynamicagents/devkit), reached from npm
 rather than from a checkout, and so not checked out here. What a fix to one of those
@@ -88,10 +92,11 @@ it. What it does not cover is what a **Worker** gets of `node:`, which is worker
 | cancellation, retries, idempotency, durable execution | `agents-core` |
 | a Durable Object mechanism any object may use, such as many deadlines over its one alarm | `agents-core` (`/alarm`) |
 | a capability an agent may or may not have | `agents-plugins` |
-| the Durable Object a capability lives in | `agents-plugins` (a container whose disk is the checkout: `/sandbox`) |
+| the container a CLI harness runs in, or a capability's checkout does | `agents-harnesses` (`/sandbox`) |
 | what the model is told about a domain | the plugin that owns that domain |
 | how a task's steps run: the task host, the task workflow, a step job, the ledger a harness session keeps | `agents-core` (`/task`, `/workflow`, `/agent`, `/harness`) |
-| a harness that drives a CLI in a container, such as Claude Code or Codex | `agents-plugins` (`/claude-code`, `/codex`) |
+| a harness: Think's loop, or a CLI in a container such as Claude Code or Codex | `agents-harnesses` (`/think`, `/claude-code`, `/codex`) |
+| the plugin contract a `think` session installs capabilities through | `agents-harnesses` (`/think`) |
 | which steps a tenant's task runs, what an agent *is*, its name, harness, model ids, budgets and limits | the deployment that mounts it, outside this workspace |
 | what `npm create dynamicagents` asks, or writes into a new project | `create-dynamicagents` |
 | how a published package releases: its guards, the publish, the tag | here (`.github/workflows/npm-release.yml`), which each package's `release.yml` calls |
@@ -108,8 +113,8 @@ always can.
 If you are writing durable-execution logic in a deployment, it belongs in
 `agents-core`, and so does any mechanism a Durable Object could use — an alarm shared
 by many deadlines, a job driven through it. If you are writing the Durable Object a
-capability lives in — a container, its git, its install — it belongs in
-`agents-plugins`, which ships the object as a base class the way `agents-core` ships
+container lives in — its git, its install — it belongs in `agents-harnesses`'
+`/sandbox`, which ships the object as a base class the way `agents-core` ships
 `StepAgent`. A deployment subclasses it and answers a config, and the config is all
 that stays there.
 
@@ -151,7 +156,7 @@ peer, and two copies of `agents` in one Worker bundle break the `Session` and
 level.
 
 **The published packages develop on `main`, and npm is their released line.** In
-g2a-protocol, agents-core, agents-plugins, create-dynamicagents and devkit a PR
+g2a-protocol, agents-core, agents-harnesses, agents-plugins, create-dynamicagents and devkit a PR
 squash-merges into
 `main`, and a merge without a version bump ships nothing, so changes batch on `main`
 until a PR that bumps the version releases them. That keeps a bump a deliberate act
@@ -162,9 +167,10 @@ Test run for a commit carrying that version, `release.yml` publishes to npm over
 OIDC and only then cuts the tag. There is no separate publish step to forget and
 none to take back. Each package's `release.yml` holds only its trigger and calls the
 protocol all of them share, `.github/workflows/npm-release.yml` in this repository,
-at `main`; that file has the guards and the reason for each. Core ships first; a contract change is a three-repo train, so one
-repo is always briefly behind, and `PLUGIN_CONTRACT_VERSION` is asserted at DO start
-so a skew fails with a sentence naming the plugin.
+at `main`; that file has the guards and the reason for each. Core ships first; a contract change is a train of
+releases, so one repo is always briefly behind, and the `think` harness asserts
+`PLUGIN_CONTRACT_VERSION` when a session starts, so a skew fails with a sentence
+naming the plugin.
 
 The release gate reads the **registry** — is `name@version` already published? — not
 the commit log, so batching is safe: a merge of many commits and one bump publishes
@@ -172,47 +178,49 @@ once, and a merge with no bump does nothing.
 
 **A release, end to end.** This is the order a core minor takes, and each step waits for
 the one before it to be on npm. A core patch reaches every range that admits it without the
-steps after the first, unless it renames or removes an export plugins imports, when a plugins
-patch raising its core floor follows in the same sitting; which bump a change takes is the
-`releases` skill's.
+steps after the first, unless it renames or removes an export a downstream package imports,
+when that package's patch raising its core floor follows in the same sitting; which bump a
+change takes is the `releases` skill's.
 
 1. **agents-core:** a PR into `main` that bumps the version.
-2. **agents-plugins:** a PR into `main` with the bump, the agents-core devDependency moved
+2. **agents-harnesses:** a PR into `main` with the bump, the agents-core devDependency moved
    to the new version, and any git ref removed. The peer range widens to admit it, in a
-   patch, when plugins runs on it unchanged; its floor moves onto it, in a minor, only when
-   plugins needed a change for it.
-3. **create-dynamicagents:** a PR into `main` moving `TRAIN` in `src/train.ts` to the new
+   patch, when the harnesses run on it unchanged; its floor moves onto it, in a minor, only
+   when they needed a change for it.
+3. **agents-plugins:** the same, for agents-core and agents-harnesses both.
+4. **create-dynamicagents:** a PR into `main` moving `TRAIN` in `src/train.ts` to the new
    ranges, with a patch bump, so a project scaffolded from then on starts on the new train.
 
 A deployment then moves on its own schedule, and each of Looping AI's says how in its
 own `AGENTS.md`.
 
 **A git ref onto an unpublished `main` is allowed, and what ends it differs by repo.**
-While a change needs upstream work that is not yet published, agents-plugins may point
-its agents-core devDependency at agents-core's `main` by git ref; its Release refuses to
-publish while one is left, so the release PR removes it.
+While a change needs upstream work that is not yet published, agents-harnesses and
+agents-plugins may point a train devDependency at its upstream's `main` by git ref; a
+Release refuses to publish while one is left, so the release PR removes it.
 
 Two things make a git ref installable, and both are easy to undo by accident.
-`prepare` runs `build` in agents-core and agents-plugins, because `dist/` is not committed and npm
+`prepare` runs `build` in agents-core, agents-harnesses and agents-plugins, because `dist/` is not committed and npm
 runs `prepare` when installing a git dependency. And a consumer lists them in
 `allowScripts`, or npm declines to run that `prepare` for them.
 
 ### Claude Code's version
 
-**A dependency round includes the Claude Code CLI** that agents-plugins' `/claude-code`
-drives. Its version is pinned, because agents-plugins' egress gateway and stream parser
-are written against one version's traffic, and it moves only once agents-plugins has
+**A dependency round includes the Claude Code CLI** that agents-harnesses' `/claude-code`
+drives. Its version is pinned, because the harness's egress gateway and stream parser
+are written against one version's traffic, and it moves only once agents-harnesses has
 verified a newer one:
 
-1. **agents-plugins:** `npm run probe:claude-code`. If it passes, `-- --record` and
-   commit what it writes in the round's agents-plugins PR. The report lists what changed
+1. **agents-harnesses:** `npm run probe:claude-code`. If it passes, `-- --record` and
+   commit what it writes in the round's agents-harnesses PR. The report lists what changed
    since the verified version — say it in the PR.
-2. **a deployment that installs it:** once a release of agents-plugins carries it, the
+2. **a deployment that installs it:** once a release of agents-harnesses carries it, the
    deployment moves the pin its image installs. Looping-AI/coding-agents'
    `npm run check` fails until the two agree.
 
 If the probe fails, the pin stays where it is and the round says which check failed.
-agents-plugins' AGENTS.md ("Updating Claude Code") has the rest.
+agents-harnesses' AGENTS.md ("Updating Claude Code") has the rest, and "Updating Codex"
+beside it for Codex.
 
 ### The devkit
 
@@ -236,7 +244,7 @@ So a fix to a checker is not a change to the repository that noticed it:
    older answer.
 
 **A widened check is verified against each consumer before it is released**, the
-way agents-plugins probes a Claude Code version before a deployment pins it. A checker that reports
+way agents-harnesses probes a Claude Code version before a deployment pins it. A checker that reports
 something new reports it in whichever repository is next to install it, and finding that
 out from a red `main` is how a round turns into four.
 
@@ -348,7 +356,7 @@ changes a decision. Not what changed, not when, not what a previous version said
 - **Cross-file references name a real path**, and a path in a comment is checkable,
   so one checker checks it: `devkit-verify-references`, a bin of
   [`@dynamicagents/devkit`](https://github.com/dynamicagents/devkit), run as
-  `npm run verify:references` in agents-core and agents-plugins. It reads comments and
+  `npm run verify:references` in agents-core, agents-harnesses and agents-plugins. It reads comments and
   not strings, and covers both classes: a relative reference and one from the
   repository root. The devkit's own `references` module is the home of what it
   matches and why; each repository's `devkit.config.mjs` says, under `references`,
@@ -377,7 +385,7 @@ each installed skill came from:
 - **The platform skills**, `agents-sdk`, `ai-sdk`, `cloudflare`, `durable-objects`,
   `sandbox-next`, `workers-best-practices` and `wrangler`, come from Cloudflare's and
   Vercel's own repositories. `sandbox-next` describes the `@cloudflare/sandbox` 1.x API
-  agents-plugins runs, but its routing table still calls that line a preview and sends
+  agents-harnesses runs, but its routing table still calls that line a preview and sends
   an agent to `sandbox-stable` whenever the dependency is not spelled `@next`. Ignore that
   redirect until upstream catches up.
 
