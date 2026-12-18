@@ -14,3 +14,7 @@
 	path = create-dynamicagents
 	url = https://github.com/dynamicagents/create-dynamicagents.git
 	branch = main
+[submodule "agents-harnesses"]
+	path = agents-harnesses
+	url = https://github.com/dynamicagents/agents-harnesses.git
+	branch = main
