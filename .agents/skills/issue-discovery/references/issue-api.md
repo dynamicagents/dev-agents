@@ -70,8 +70,8 @@ makes the read-back below work.
 | refactor | `enhancement` |
 
 All three are GitHub's default labels, and `gh label list -R dynamicagents/<repo>` shows each
-in every repository of the train: dev-agents, agents-core, agents-plugins, g2a-protocol and
-create-dynamicagents. A bundle passes one `--label` per kind it holds.
+in every repository of the train: dev-agents, agents-core, agents-harnesses, agents-plugins,
+g2a-protocol and create-dynamicagents. A bundle passes one `--label` per kind it holds.
 
 **What GitHub does with a label that does not exist is not established here**, and that is
 the reason to name only these: a run cannot tell a silently created label from a silently

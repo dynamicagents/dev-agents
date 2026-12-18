@@ -35,7 +35,7 @@ Decisions read: <the stated decision, and where it is written>, … ; <any whose
 Outside reading: <what was read beyond these repositories>; the web probe was answered by <page>.
 Clock: the search closed at <time>; depth closed at <time>; <what, if anything, the clock stopped>.
 Stopped at: third confirmation, then deepened (or: clock, with <n> confirmed and <what was in flight>; or: moves exhausted, then deepened, with <n> confirmed).
-Read at: agents-core <sha>, agents-plugins <sha>, g2a-protocol <sha>, create-dynamicagents <sha>, dev-agents <sha>, dev-gates <sha>, gates-core <sha>, gates-plugins <sha>; <any that were behind their main>.
+Read at: agents-core <sha>, agents-harnesses <sha>, agents-plugins <sha>, g2a-protocol <sha>, create-dynamicagents <sha>, dev-agents <sha>, dev-gates <sha>, gates-core <sha>, gates-channels <sha>; <any that were behind their main>.
 
 ## Attempts, last three months
 
