@@ -88,7 +88,7 @@ interface: a flag, or an answer it takes non-interactively.
 
 A release is a pull request that bumps `version` with `npm version patch` or
 `npm version minor`, never by hand, since a hand edit leaves `package-lock.json` behind. The bump
-reaching `main` is what publishes it, through dev-agents' `.github/workflows/npm-release.yml`.
+reaching `main` is what publishes it, through devkit's `.github/workflows/npm-release.yml`.
 A release goes out when it is ready; nothing waits for another change to share its minor.
 
 Upstream releases first, because a dependent whose range admits an unpublished version is one
