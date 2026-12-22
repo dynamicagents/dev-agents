@@ -37,8 +37,9 @@ importing any of it.
 checkers g2a-protocol, agents-core, agents-harnesses and agents-plugins share, a devDependency of each and
 an importer of none of them. It is authored in
 [`dynamicagents/devkit`](https://github.com/dynamicagents/devkit), reached from npm
-rather than from a checkout, and so not checked out here. What a fix to one of those
-checkers costs is "The devkit" under "Working across the repos".
+rather than from a checkout, and so not checked out here. Its repository also holds the
+release protocol every package publishes through. What a change to either costs is
+"The devkit" under "Working across the repos".
 
 ---
 
@@ -99,7 +100,7 @@ it. What it does not cover is what a **Worker** gets of `node:`, which is worker
 | the plugin contract a `think` session installs capabilities through | `agents-harnesses` (`/think`) |
 | which steps a tenant's task runs, what an agent *is*, its name, harness, model ids, budgets and limits | the deployment that mounts it, outside this workspace |
 | what `npm create dynamicagents` asks, or writes into a new project | `create-dynamicagents` |
-| how a published package releases: its guards, the publish, the tag | here (`.github/workflows/npm-release.yml`), which each package's `release.yml` calls |
+| how a published package releases: its guards, the publish, the tag | [`devkit`](https://github.com/dynamicagents/devkit) (`.github/workflows/npm-release.yml`), which each package's `release.yml` calls |
 | whether a change is a patch or a minor | the `releases` skill, authored in [`dev-skills`](https://github.com/dynamicagents/dev-skills) and installed in both workspaces |
 | the Node the train develops, tests and runs on | here (the section above), then `.nvmrc`, `engines.node` and `@types/node` in every repository of the train |
 | a repo-level checker more than one repository runs | [`devkit`](https://github.com/dynamicagents/devkit), then a bump in each repository that runs it. The route is under "The devkit" |
@@ -166,8 +167,8 @@ rather than something that rides every merge.
 Test run for a commit carrying that version, `release.yml` publishes to npm over
 OIDC and only then cuts the tag. There is no separate publish step to forget and
 none to take back. Each package's `release.yml` holds only its trigger and calls the
-protocol all of them share, `.github/workflows/npm-release.yml` in this repository,
-at `main`; that file has the guards and the reason for each. Core ships first; a contract change is a train of
+protocol all of them share, devkit's `.github/workflows/npm-release.yml`, at `main`;
+that file has the guards and the reason for each. Core ships first; a contract change is a train of
 releases, so one repo is always briefly behind, and the `think` harness asserts
 `PLUGIN_CONTRACT_VERSION` when a session starts, so a skew fails with a sentence
 naming the plugin.
@@ -236,8 +237,7 @@ So a fix to a checker is not a change to the repository that noticed it:
 1. **devkit:** a PR into `main` in
    [`dynamicagents/devkit`](https://github.com/dynamicagents/devkit) fixing it and
    bumping the version. Its Release publishes the way every package of the train does,
-   by calling `.github/workflows/npm-release.yml` here, so a merge without a bump ships
-   nothing there either.
+   so a merge without a bump ships nothing there either.
 2. **the repositories that run it:** once it is on npm, the devDependency moves in each,
    in one round rather than one repository at a time. A checker is shared so that the
    train gets one verdict, and a bump left behind is a repository quietly running an
@@ -247,6 +247,10 @@ So a fix to a checker is not a change to the repository that noticed it:
 way agents-harnesses probes a Claude Code version before a deployment pins it. A checker that reports
 something new reports it in whichever repository is next to install it, and finding that
 out from a red `main` is how a round turns into four.
+
+**The release protocol is there too, and it does not wait for a version.** Every package,
+in both workspaces, calls devkit's `.github/workflows/npm-release.yml` at `main`, so a
+change to it is live for all of them when it merges, and the npm package does not carry it.
 
 What stays each repository's own is `devkit.config.mjs` at its root: what it scans, what
 it exempts and why, with the reason beside each entry. It is a module rather than JSON
