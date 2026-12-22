@@ -92,6 +92,7 @@ it. What it does not cover is what a **Worker** gets of `node:`, which is worker
 | a value two repos must spell identically | `g2a-protocol` |
 | cancellation, retries, idempotency, durable execution | `agents-core` |
 | a Durable Object mechanism any object may use, such as many deadlines over its one alarm | `agents-core` (`/alarm`) |
+| how an object's tables are created, and changed once it holds rows | `agents-core` (`/storage`), and the same module in gates-core's `/storage`: a change to one is made in both. The tables themselves, each a list of steps, stay with whatever owns them |
 | a capability an agent may or may not have | `agents-plugins` |
 | the container a CLI harness runs in, or a capability's checkout does | `agents-harnesses` (`/sandbox`) |
 | what the model is told about a domain | the plugin that owns that domain |
