@@ -60,9 +60,14 @@ itself, so running it is safe from a session.
 | how often something happened | the calculations view, below |
 
 `--app` exists because a sandbox's egress, every request its container makes, is most of a
-Worker's events while a session runs. A container's application name is what `containers`
+Worker's events while a session runs. It drops every `fetch` to a named entrypoint, which is how
+that egress reaches the Worker, and keeps the rest: RPC calls, Workflow steps, requests to the
+Worker's default handler, and every line a Durable Object writes from its alarm, which is where
+its jobs run. An inbound request the Worker hands to a named entrypoint of its own goes too, so
+leave `--app` off to see one. A container's application name is what `containers`
 prints. A task's Workflow instance is named by the task's id, and `ai`'s `--task`, `--agent`,
-`--phase` and `--subagent` match the metadata agents-core stamps on every model call.
+`--phase` and `--subagent` match the metadata the `think` harness stamps on every model call
+it makes.
 
 `ai <logId>` prints what a model was sent, which holds whatever users and tools put there.
 Quote from it only what the question needs.

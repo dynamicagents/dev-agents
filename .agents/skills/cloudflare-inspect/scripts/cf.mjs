@@ -47,7 +47,7 @@ directory, or from the environment when there is no ${ENV_FILE}.
         [--object <id>] [--entrypoint <class>] [--name <span>] [--trace <id>]
         [--app] [--limit 100] [--json|--raw]
   ai [--since 2h] [--model <m>]          AI Gateway calls
-     [--task <id>] [--agent <name>]      selected by what agents-core tags a call with
+     [--task <id>] [--agent <name>]      selected by what the think harness tags a call with
      [--phase <turn|subagent|compaction>]
      [--subagent <class>] [--event <id>]
      [--limit 20] [--all] [--json|--raw] --all totals every match, not one page
@@ -62,7 +62,8 @@ directory, or from the environment when there is no ${ENV_FILE}.
        [-q <k=v>]... [--raw]             relative unless it starts with "/"
 
 --since takes 30m, 2h, 1d. --grep is case-insensitive. --app drops the
-container egress that buries a Worker's own lines while a session runs.
+container egress that buries a Worker's own lines while a session runs: every
+fetch to a named entrypoint, an inbound one the Worker routes there included.
 `;
 
 const argv = process.argv.slice(2);
@@ -382,13 +383,22 @@ async function cmdLogs(args) {
    */
   if (flags.grep) filters.push(filter("$metadata.message", "includes", flags.grep));
   /**
-   * `--app` keeps this Worker's own lines. Every request a container makes to an intercepted
-   * host is an invocation of its egress entrypoint, every model call a Claude Code session makes
-   * among them, and they bury everything else while a session runs. `origin` is what tells them
-   * apart: an egress event is a `fetch` invocation, and a `console.*` line from a Durable Object
-   * is `jsrpc`. That also drops the Worker's own inbound `fetch` events, so it is a flag.
+   * `--app` drops the container egress, which buries everything else while a session runs.
+   * Every request a container makes to an intercepted host is a `fetch` invocation of the
+   * deployment's egress entrypoint, every model call a Claude Code session makes among them. So
+   * it drops each `fetch` to a named entrypoint and keeps the rest: `jsrpc`, `alarm` (what a
+   * Durable Object writes from its alarm, every job it runs included), `workflow`, and a `fetch`
+   * to the Worker's default handler. A week of one deployment's events held those four origins
+   * and no other. It kept only `jsrpc` once, which hid every line an alarm wrote, a job's
+   * warnings among them. An inbound request the Worker hands to a named entrypoint goes with the
+   * egress, so it is a flag.
    */
-  if (flags.app) filters.push(filter("$metadata.origin", "eq", "jsrpc"));
+  if (flags.app)
+    filters.push({
+      kind: "group",
+      filterCombination: "or",
+      filters: [filter("$metadata.origin", "neq", "fetch"), filter("$workers.entrypoint", "is_null")]
+    });
 
   const text = await telemetryQuery({ from, to, filters, limit });
   if (flags.json || flags.raw) return void printBody(text, { raw: flags.raw });
@@ -770,8 +780,8 @@ async function cmdWf(args) {
   }
 }
 
-// Each `ai` flag that selects by an AI Gateway metadata key agents-core stamps on every model
-// call, and that key: `gatewayLogFields` in `@dynamicagents/agents-core/model`.
+// Each `ai` flag that selects by an AI Gateway metadata key the `think` harness stamps on every
+// model call, and that key: `gatewayLogFields` in `@dynamicagents/agents-harnesses/think/model`.
 const AI_METADATA_KEYS = { task: "taskId", agent: "agent", phase: "phase", subagent: "subAgent" };
 const AI_METADATA_FLAGS = Object.keys(AI_METADATA_KEYS);
 
