@@ -98,6 +98,7 @@ it. What it does not cover is what a **Worker** gets of `node:`, which is worker
 | what the model is told about a domain | the plugin that owns that domain |
 | how a task's steps run: the task host, the task workflow, a step job, the ledger a harness session keeps | `agents-core` (`/task`, `/workflow`, `/agent`, `/harness`) |
 | a harness: Think's loop, or a CLI in a container such as Claude Code or Codex | `agents-harnesses` (`/think`, `/claude-code`, `/codex`) |
+| which model a family is, such as `opus` or `sol` | `agents-harnesses`: Claude's with the Claude Code version, OpenAI's in `CODEX_MODELS` |
 | the plugin contract a `think` session installs capabilities through | `agents-harnesses` (`/think`) |
 | which steps a tenant's task runs, what an agent *is*, its name, harness, model ids, budgets and limits | the deployment that mounts it, outside this workspace |
 | what `npm create dynamicagents` asks, or writes into a new project | `create-dynamicagents` |
@@ -206,30 +207,23 @@ Two things make a git ref installable, and both are easy to undo by accident.
 runs `prepare` when installing a git dependency. And a consumer lists them in
 `allowScripts`, or npm declines to run that `prepare` for them.
 
-### Claude Code's version
+### A dependency round
 
-**A dependency round includes the Claude Code CLI** that agents-harnesses' `/claude-code`
-drives. Its version is pinned, because the harness's egress gateway and stream parser
-are written against one version's traffic, and it moves only once agents-harnesses has
-verified a newer one:
+**How a round goes is the `dependency-round` skill**: its order, what is checked before a
+version moves, and what each pull request says. It covers the npm packages, the Claude Code
+and Codex versions agents-harnesses verifies, the model each family resolves to, the devkit,
+the scaffolder's pins and the installed skills. Load it for any of those, not only for a
+whole round.
 
-1. **agents-harnesses:** `npm run probe:claude-code`. If it passes, `-- --record` and
-   commit what it writes in the round's agents-harnesses PR. The report lists what changed
-   since the verified version — say it in the PR.
-2. **a deployment that installs it:** once a release of agents-harnesses carries it, the
-   deployment moves the pin its image installs. Looping-AI/coding-agents'
-   `npm run check` fails until the two agree.
-
-If the probe fails, the pin stays where it is and the round says which check failed.
-agents-harnesses' AGENTS.md ("Updating Claude Code") has the rest, and "Updating Codex"
-beside it for Codex.
+A deployment takes a round once it is released. One that installs a CLI moves its pin to the
+version its harness verified, and Looping-AI/coding-agents' `npm run check` fails until the
+two agree.
 
 ### The devkit
 
-**A dependency round includes `@dynamicagents/devkit`**, the repo-level checkers the
-train's repositories share: the comment references, the peer ranges, the committed
-runtime types, the publish gate, and the local cross-repo install. Each repository that
-runs one runs it as a `devkit-*` bin from its own devDependency, which is what gives a
+**`@dynamicagents/devkit` is the repo-level checkers the train's repositories share**: the
+comment references, the peer ranges, the committed runtime types, the publish gate, and the
+local cross-repo install. Each repository that runs one runs it as a `devkit-*` bin from its own devDependency, which is what gives a
 checker one home: a fix is typed once, in the devkit, and no repository carries a copy
 to fall behind it. `create-dynamicagents` runs none of them and declares none.
 
@@ -260,14 +254,6 @@ silencer. A checker given no section does what it does everywhere, and one that 
 work without a section fails naming the key, so a repository with nothing to configure
 omits the file rather than writing an empty one. The devkit's README is the home of
 every key.
-
-### The skills
-
-**A dependency round also updates the workspaces' skills.** In this workspace and in
-`dev-gates`, `npx skills check` lists what is outdated and `npx skills update -p -y`
-refreshes it; the updated copies and `skills-lock.json` go in the round's workspace PR.
-The `superproject` skill has the commands, under its section on the skills a workspace
-installs.
 
 ---
 
@@ -382,8 +368,8 @@ Skills live in `.agents/skills/`, and `.claude/skills/` holds a relative link to
 which is where Claude Code looks. Both are committed, and `skills-lock.json` records where
 each installed skill came from:
 
-- **`superproject`, `pull-requests`, `releases`, `cloudflare-inspect` and the discovery
-  skills** are authored in
+- **`superproject`, `pull-requests`, `releases`, `dependency-round`, `cloudflare-inspect` and
+  the discovery skills** are authored in
   [`dynamicagents/dev-skills`](https://github.com/dynamicagents/dev-skills), which
   `dev-gates` installs from too. Change one there, never here: the next update overwrites
   this copy.
