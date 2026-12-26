@@ -25,8 +25,7 @@ Then launch your agent from this directory.
 The deployments built on them, Looping AI's own included, live outside this workspace.
 
 [`AGENTS.md`](AGENTS.md) is the working guide — where a change goes, how the publish
-train runs, and the conventions that span more than one repo. It is symlinked to
-`CLAUDE.md`, because Claude Code reads that name.
+train runs, and the conventions that span more than one repo.
 
 ---
 
