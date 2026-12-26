@@ -37,8 +37,8 @@ Claude Code reads them. Both are committed, so a clone carries its skills, and
 `skills-lock.json` records where each came from. The workspace's own skills are authored in
 [`dev-skills`](https://github.com/dynamicagents/dev-skills): `superproject`, which is how this
 workspace works and the scripts `npm run` calls, `pull-requests`, `releases`,
-`cloudflare-inspect`, and the discovery runs below. The platform skills come from
-Cloudflare's and Vercel's own repositories.
+`dependency-round`, `cloudflare-inspect`, and the discovery runs below. The platform skills
+come from Cloudflare's and Vercel's own repositories.
 
 `security-audit-discovery` goes looking for work rather than doing it: it
 researches how parts of the train behave when they are composed, confirms what it can
